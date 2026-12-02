@@ -70,7 +70,7 @@ mmdebstrap \
     --architectures=riscv64 \
     --variant="$MMDEBSTRAP_VARIANT" \
     --mode="$MMDEBSTRAP_MODE" \
-    --include=ca-certificates,gnupg,gpgv \
+    --include=ca-certificates,gnupg,gpgv,passwd,systemd-sysv \
     trixie "$ROOTFS_DIR" "$DEBIAN_MIRROR"
 
 # Step 3: Apply overlays
@@ -90,6 +90,10 @@ fi
 if [[ -d "$OVERLAYS_DIR/usr" ]]; then
     cp -r "$OVERLAYS_DIR/usr"/* "$ROOTFS_DIR/usr/"
 fi
+
+mkdir -p "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants"
+ln -sf ../koinos-firstboot.service \
+    "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants/koinos-firstboot.service"
 
 # Step 4: Install kernel + DTBs into rootfs
 echo "=== Step 4: Installing Kernel + DTBs ==="

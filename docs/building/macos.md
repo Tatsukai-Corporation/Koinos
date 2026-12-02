@@ -63,15 +63,15 @@ VERSION=$(date -u +"%y.%m.%d") ./build-kernel.sh
 ```bash
 # Test virt machine
 qemu-system-riscv64 -machine virt -cpu rv64 -m 2G -smp 2 \
-  -kernel build/kernel/Image -dtb build/kernel/dtb/virt.dtb \
-  -append "console=ttyS0 earlycon root=/dev/vda2 rw rootwait" \
-  -nographic -no-reboot
+  -kernel build/kernel/Image \
+  -append "console=ttyS0,115200 earlycon root=/dev/vda2 rw rootwait" \
+  -display none -monitor none -serial stdio -no-reboot
 
 # Test sifive_u machine
 qemu-system-riscv64 -machine sifive_u -cpu rv64 -m 2G -smp 2 \
-  -kernel build/kernel/Image -dtb build/kernel/dtb/sifive_u.dtb \
+  -kernel build/kernel/Image \
   -append "console=ttyS0 earlycon root=/dev/vda2 rw rootwait" \
-  -nographic -no-reboot
+  -display none -monitor none -serial stdio -no-reboot
 ```
 
 ### 3. genimage Assembly

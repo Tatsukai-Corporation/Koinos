@@ -298,7 +298,7 @@ The project uses a **Jenkins declarative pipeline** (`Jenkinsfile`) that runs on
 | **Install Custom Packages** | Extract `.deb` packages into rootfs |
 | **Assemble Disk Images** | `genimage` creates GPT `.img` and ISO `.iso` |
 | **Compress Images** | `xz -k` creates `.xz` archives, keeps uncompressed files |
-| **QEMU Smoke Test** | Optional: boot test on `virt` and `sifive_u` machines |
+| **QEMU Smoke Test** | Boots the `virt` image, sets a first-boot root password, and verifies console login |
 
 ### Key Pipeline Features
 
@@ -390,7 +390,7 @@ brew install qemu
   - Andes: `ERRATA_ANDES_CMO` (Renesas RZ/Five)
 - **DTBs built** for: `hifive-unleashed-a00`, `hifive-unmatched-a00`, `jh7100-beaglev-starlight`, `jh7100-starfive-visionfive-v1`, `jh7110-starfive-visionfive-2-v1.2a`, `jh7110-starfive-visionfive-2-v1.3b`, `th1520-beaglev-ahead`, `th1520-lichee-pi-4a`
 - **VirtIO MMIO cmdline devices** enabled for QEMU virt platform
-- **Serial console**: 8250 DW support for earlycon=sbi
+- **Serial console**: 8250 console with Device Tree probing and devtmpfs for headless boots
 - **VirtIO block** and **ext4** filesystem support
 - **Flexible MMU paging**: Sv39 / Sv48 / Sv57 with `no5lvl` / `no4lvl` fallbacks
 

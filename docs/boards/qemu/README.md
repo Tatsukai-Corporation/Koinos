@@ -25,12 +25,11 @@ qemu-system-riscv64 \
     -cpu rv64 \
     -m 2G \
     -smp 2 \
+    -kernel build/kernel/Image \
     -drive file=koinos-trixie-riscv64-26.11.20.img,format=raw,if=virtio \
-    -nographic \
+    -append "console=ttyS0,115200 earlycon root=/dev/vda2 rw rootwait" \
+    -display none -monitor none -serial stdio \
     -no-reboot \
-    -device virtio-rng-pci \
-    -device virtio-net-pci,netdev=net0 \
-    -netdev user,id=net0,hostfwd=tcp::2222-:22
 ```
 
 ### Run sifive_u Machine
@@ -43,17 +42,14 @@ qemu-system-riscv64 \
     -drive file=koinos-trixie-riscv64-26.11.20.img,format=raw,if=virtio \
     -nographic \
     -no-reboot \
-    -device virtio-rng-pci \
-    -device virtio-net-pci,netdev=net0 \
-    -netdev user,id=net0,hostfwd=tcp::2222-:22
+    -device virtio-rng-pci
 ```
 
-## SSH Access
-```bash
-# Port forwarded to localhost:2222
-ssh -p 2222 root@localhost
-# Default password: koinos (change on first boot!)
-```
+## Console Login
+
+On the first boot, the serial console prompts you to set a root password.
+After setting it, log in at the console as `root` with the password you chose.
+There is no default password, and the image does not include SSH access by default.
 
 ## Development Workflow
 1. Make changes to Agile611 Koinos RISC-V source

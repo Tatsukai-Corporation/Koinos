@@ -261,7 +261,7 @@ pipeline {
                         --architectures=riscv64 \
                         --variant="${MMDEBSTRAP_VARIANT}" \
                         --mode="${MMDEBSTRAP_MODE}" \
-                        --include=ca-certificates,gnupg,gpgv \
+                        --include=ca-certificates,gnupg,gpgv,passwd,systemd-sysv \
                         trixie "${ROOTFS_DIR}" "${DEBIAN_MIRROR}"
                     
                     echo "Rootfs build complete"
@@ -307,6 +307,10 @@ pipeline {
                     if [ -d "${OVERLAYS_DIR}/rva23-optin" ]; then
                         ${SUDO} cp -r "${OVERLAYS_DIR}/rva23-optin"/* "${ROOTFS_DIR}/"
                     fi
+
+                    ${SUDO} mkdir -p "${ROOTFS_DIR}/etc/systemd/system/multi-user.target.wants"
+                    ${SUDO} ln -sf ../koinos-firstboot.service \
+                        "${ROOTFS_DIR}/etc/systemd/system/multi-user.target.wants/koinos-firstboot.service"
                     
                     echo "Overlays applied"
                 '''
@@ -620,52 +624,15 @@ pipeline {
                     set -euo pipefail
                     echo "=== QEMU Smoke Test ==="
                     
-                    GENIMAGE_OUTPUT="${BUILD_DIR}/output"
-                    IMAGE_FILE=$(ls "${GENIMAGE_OUTPUT}"/*.img.xz 2>/dev/null | head -1)
+                    IMAGE_FILE="${BUILD_DIR}/output/koinos-trixie-riscv64-${VERSION}.img"
                     
-                    if [ -z "${IMAGE_FILE}" ]; then
-                        echo "No image file found for QEMU test"
+                    if [ ! -f "${IMAGE_FILE}" ]; then
+                        echo "Disk image not found: ${IMAGE_FILE}"
                         exit 1
                     fi
                     
-                    xz -d "${IMAGE_FILE}"
-                    IMG_FILE="${IMAGE_FILE%.xz}"
-                    
-                    echo "Testing with QEMU virt machine..."
-                    timeout 180 qemu-system-riscv64 \
-                        -machine virt \
-                        -cpu rv64 \
-                        -m 2G \
-                        -smp 2 \
-                        -drive file="${IMG_FILE}",format=raw,if=virtio \
-                        -nographic \
-                        -no-reboot \
-                        -kernel "${BUILD_DIR}/kernel/Image" \
-                        -append "console=ttyS0,115200 earlycon root=/dev/vda2 rw rootwait" \
-                        -device virtio-rng-pci \
-                        -device virtio-net-pci,netdev=net0 \
-                        -netdev user,id=net0,hostfwd=tcp::2222-:22 \
-                        -serial file:/tmp/qemu-virt.log \
-                        -monitor none \
-                        -display none \
-                        -daemonize \
-                        -pidfile qemu.pid
-                    
-                    # Wait for boot
-                    sleep 45
-                    
-                    # Test for login prompt
-                    if grep -q "login:" /tmp/qemu-virt.log 2>/dev/null; then
-                        echo "SUCCESS: QEMU virt booted successfully"
-                    else
-                        echo "FAILURE: QEMU virt did not boot properly"
-                        cat /tmp/qemu-virt.log || true
-                        kill $(cat qemu.pid 2>/dev/null) 2>/dev/null || true
-                        exit 1
-                    fi
-                    
-                    kill $(cat qemu.pid 2>/dev/null) 2>/dev/null || true
-                    echo "QEMU smoke test passed"
+                    python3 tests/qemu-login-smoke.py \
+                        "${IMAGE_FILE}" "${BUILD_DIR}/kernel/Image"
                 '''
             }
         }
@@ -697,7 +664,7 @@ properties([
         booleanParam(
             name: 'RUN_QEMU_TEST',
             defaultValue: true,
-            description: 'Boot the disk image in QEMU and check for a serial login prompt'
+            description: 'Boot in QEMU, set the first-boot root password, and verify console login'
         ),
         stringParam(
             name: 'CUSTOM_VERSION',
