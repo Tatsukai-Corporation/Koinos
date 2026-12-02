@@ -193,6 +193,7 @@ pipeline {
                         kmod \
                         git \
                         python3-pip \
+                        rsync \
                         dosfstools \
                         mtools \
                         genisoimage
@@ -231,9 +232,6 @@ pipeline {
                     echo "=== Building Kernel + DTBs ==="
                     
                     cd "${WORKSPACE}"
-                    
-                    # Copy kernel build script to workspace
-                    cp kernel/build-kernel.sh ./kernel/build-kernel.sh
                     
                     # Run kernel build script
                     VERSION="${VERSION}" \

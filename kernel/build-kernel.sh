@@ -18,7 +18,7 @@ JOBS="${JOBS:-$(nproc)}"
 
 # Version from CalVer
 VERSION="${VERSION:-$(date -u +"%y.%m.%d")}"
-LOCALVERSION="-koinos-${VERSION}"
+LOCALVERSION="-koinv-${VERSION}"
 
 echo "=== Agile611 Koinos RISC-V Kernel Build ==="
 echo "Source: ${KERNEL_SRC}"
