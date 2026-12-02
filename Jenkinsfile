@@ -641,8 +641,7 @@ pipeline {
                         -nographic \
                         -no-reboot \
                         -kernel "${BUILD_DIR}/kernel/Image" \
-                        -dtb "${BUILD_DIR}/kernel/dtb/virt.dtb" \
-                        -append "console=ttyS0 earlycon root=/dev/vda2 rw rootwait" \
+                        -append "console=ttyS0,115200 earlycon root=/dev/vda2 rw rootwait" \
                         -device virtio-rng-pci \
                         -device virtio-net-pci,netdev=net0 \
                         -netdev user,id=net0,hostfwd=tcp::2222-:22 \
@@ -697,8 +696,8 @@ properties([
     parameters([
         booleanParam(
             name: 'RUN_QEMU_TEST',
-            defaultValue: false,
-            description: 'Run QEMU smoke test after build (requires KVM)'
+            defaultValue: true,
+            description: 'Boot the disk image in QEMU and check for a serial login prompt'
         ),
         stringParam(
             name: 'CUSTOM_VERSION',
