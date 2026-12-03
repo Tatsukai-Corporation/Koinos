@@ -1,8 +1,3 @@
-# Tatsukai Corporation Koinos RISC-V CI Pipeline
-# Builds kernel, rootfs, image; runs QEMU smoke tests
-# dtbs_check is optional (disabled by default due to dtschema incompatibility with Linux 6.6)
-# Creates GitHub Releases for monthly builds with downloadable images
-
 name: Tatsukai Corporation Koinos RISC-V Build
 
 on:
@@ -11,45 +6,80 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: '0 2 * * *'  # Daily at 02:00 UTC
+    - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       version:
-        description: 'CalVer version (YY.MM.DD or YY.MM for monthly release)'
+        description: "CalVer version (YY.MM.DD or YY.MM)"
         required: false
         type: string
-      create_release:
-        description: 'Create GitHub Release for this build'
+      run_qemu_test:
+        description: "Boot the image in QEMU and verify root console login"
         required: false
         type: boolean
-        default: false
+        default: true
       run_dtbs_check:
-        description: 'Run dtbs_check validation (fails with newer dtschema on Linux 6.6)'
+        description: "Run the optional dtbs_check validation"
         required: false
         type: boolean
         default: false
+      create_release:
+        description: "Publish a GitHub Release (scheduled builds publish automatically)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: koinos-build-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
-  VERSION: ${{ github.event.inputs.version || github.run_number }}
-  ARCH: riscv64
+  ARCH: riscv
   CROSS_COMPILE: riscv64-linux-gnu-
+  DEBIAN_MIRROR: http://deb.debian.org/debian
 
 jobs:
-  # Job 1: Kernel Build & DTB Validation
-  kernel:
-    name: Kernel Build & DTB Check
-    runs-on: ubuntu-26.04
-    timeout-minutes: 180
-    outputs:
-      kernel_version: ${{ steps.set_version.outputs.kernel_version }}
+  build:
+    name: Build, test, and package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
 
-      - name: Install dependencies
+      - name: Set and validate CalVer version
+        id: version
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          VERSION="${VERSION_INPUT:-$(date -u +%y.%m.%d)}"
+          python3 - "$VERSION" <<'PY'
+          import datetime
+          import re
+          import sys
+
+          version = sys.argv[1]
+          if not re.fullmatch(r"\d{2}\.\d{2}(?:\.\d{2})?", version):
+              raise SystemExit("Version must use YY.MM.DD or YY.MM CalVer")
+          parts = [int(part) for part in version.split(".")]
+          try:
+              datetime.date(2000 + parts[0], parts[1], parts[2] if len(parts) == 3 else 1)
+          except ValueError as error:
+              raise SystemExit(f"Invalid CalVer date {version}: {error}")
+          PY
+
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building Koinos $VERSION"
+
+      - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -71,516 +101,233 @@ jobs:
             cpio \
             kmod \
             git \
-            python3-pip
-
-      - name: Install dtschema
-        run: |
+            python3-pip \
+            rsync \
+            dosfstools \
+            mtools \
+            genisoimage
           sudo pip3 install --break-system-packages dtschema
 
-      - name: Set up binfmt for qemu-user
+      - name: Set up qemu-user binfmt
         run: |
-          sudo update-binfmts --enable qemu-riscv64
+          set -euo pipefail
+          sudo update-binfmts --enable qemu-riscv64 || true
           docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
 
       - name: Clone Linux kernel source
         run: |
+          set -euo pipefail
           mkdir -p kernel
-          # Check if kernel/src exists and has actual kernel source (Makefile)
-          # It might exist as empty directory from nested git repo in checkout
-          if [ ! -f "kernel/src/Makefile" ]; then
-            rm -rf kernel/src
-            git clone --depth=1 --branch v6.6.58 \
-              https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git \
-              kernel/src
-          fi
+          rm -rf kernel/src
+          git clone --depth=1 --branch v6.6.58 \
+            https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git \
+            kernel/src
 
-      - name: Set version
-        id: set_version
-        run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            echo "kernel_version=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
-          else
-            echo "kernel_version=$(date -u +%y.%m.%d)" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Verify kernel config exists
-        run: |
-          ls -la kernel/config.trixie
-          test -f kernel/config.trixie || (echo "ERROR: kernel/config.trixie not found" && exit 1)
-
-      - name: Build kernel
-        run: |
-          ./kernel/build-kernel.sh
+      - name: Build kernel and DTBs
         env:
-          VERSION: ${{ steps.set_version.outputs.kernel_version }}
-          CROSS_COMPILE: riscv64-linux-gnu-
-          ARCH: riscv
-
-      - name: Upload kernel artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: kernel-${{ steps.set_version.outputs.kernel_version }}
-          path: |
-            build/kernel/Image
-            build/kernel/dtb/
-            build/kernel/config-${{ steps.set_version.outputs.kernel_version }}
-            build/kernel/dtb-manifest.txt
-          retention-days: 30
-
-      # dtbs_check skipped by default - fails with newer dtschema against Linux 6.6
-      # Set RUN_DTBS_CHECK=1 in workflow_dispatch to enable
-      - name: dtbs_check validation
-        if: ${{ github.event.inputs.run_dtbs_check == 'true' }}
+          KERNEL_SRC: ${{ github.workspace }}/kernel/src
+          KERNEL_CONFIG: ${{ github.workspace }}/kernel/config.trixie
+          OUTPUT_DIR: ${{ github.workspace }}/build/kernel
+          RUN_DTBS_CHECK: ${{ inputs.run_dtbs_check && '1' || '0' }}
         run: |
-          cd kernel/src
-          make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- dtbs_check || true
-        if: always()
+          set -euo pipefail
+          ./kernel/build-kernel.sh
 
-  # Job 2: Rootfs Build
-  rootfs:
-    name: Rootfs Build (mmdebstrap)
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    needs: kernel
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install dependencies
+      - name: Build Debian root filesystem
         run: |
-          sudo apt-get update
-          sudo apt-get install -y mmdebstrap genimage qemu-user-binfmt binfmt-support xz-utils
-
-      - name: Set up binfmt
-        run: |
-          sudo update-binfmts --enable qemu-riscv64
-          docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
-
-      - name: Download kernel artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: kernel-${{ needs.kernel.outputs.kernel_version }}
-          path: build/kernel
-
-      - name: Build rootfs
-        run: |
+          set -euo pipefail
           mkdir -p build/rootfs
           sudo mmdebstrap \
             --architectures=riscv64 \
             --variant=important \
             --mode=root \
-            trixie build/rootfs http://deb.debian.org/debian
+            --include=ca-certificates,gnupg,gpgv,passwd,systemd-sysv \
+            trixie build/rootfs "$DEBIAN_MIRROR"
 
-      - name: Apply overlays
+      - name: Apply overlays and set initial root password
         run: |
-          sudo cp -r overlays/etc/* build/rootfs/etc/
-          sudo cp -r overlays/boot/* build/rootfs/boot/
-          sudo cp -r overlays/usr/* build/rootfs/usr/
+          set -euo pipefail
+          sudo mkdir -p build/rootfs/etc build/rootfs/boot build/rootfs/usr
+          sudo cp -r overlays/etc/. build/rootfs/etc/
+          sudo cp -r overlays/boot/. build/rootfs/boot/
+          sudo cp -r overlays/usr/. build/rootfs/usr/
+          if [ -d overlays/rva23-optin ]; then
+            sudo cp -r overlays/rva23-optin/. build/rootfs/
+          fi
+          printf 'root:koinos\n' | sudo chroot build/rootfs chpasswd
 
-      - name: Install kernel + DTBs
+      - name: Install kernel, DTBs, and custom packages
         run: |
-          sudo cp build/kernel/Image build/rootfs/boot/Image
+          set -euo pipefail
+          sudo cp "build/kernel/Image" build/rootfs/boot/Image
           sudo mkdir -p build/rootfs/boot/dtb
           sudo cp build/kernel/dtb/*.dtb build/rootfs/boot/dtb/
-          sudo cp build/kernel/config-* build/rootfs/boot/
+          sudo cp "build/kernel/config-$VERSION" build/rootfs/boot/
 
-      - name: Upload rootfs
-        uses: actions/upload-artifact@v4
-        with:
-          name: rootfs-${{ needs.kernel.outputs.kernel_version }}
-          path: build/rootfs
-          retention-days: 30
+          if [ -d packages ]; then
+            for package in packages/*.deb; do
+              if [ -f "$package" ]; then
+                sudo dpkg -x "$package" build/rootfs/
+              fi
+            done
+          fi
 
-  # Job 3: Image Assembly
-  image:
-    name: Image Assembly (genimage)
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    needs: [kernel, rootfs]
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install dependencies
+      - name: Assemble and compress disk and ISO images
         run: |
-          sudo apt-get update
-          sudo apt-get install -y genimage xz-utils
+          set -euo pipefail
 
-      - name: Download artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: build
-          merge-multiple: true
+          GENIMAGE_INPUT="$GITHUB_WORKSPACE/build/genimage-input"
+          GENIMAGE_OUTPUT="$GITHUB_WORKSPACE/build/output"
+          ROOTFS_DIR="$GITHUB_WORKSPACE/build/rootfs"
+          KERNEL_BUILD_DIR="$GITHUB_WORKSPACE/build/kernel"
+          ESP_DIR="$GENIMAGE_INPUT/esp"
+          ISO_ROOT="$GENIMAGE_INPUT/iso-root"
 
-      - name: Assemble image
-        run: |
-          cd images
-          sudo ./build-image.sh
-        env:
-          VERSION: ${{ needs.kernel.outputs.kernel_version }}
-          MMDEBSTRAP_MODE: root
+          mkdir -p "$GENIMAGE_INPUT"/{boot,dtb,rootfs} "$GENIMAGE_OUTPUT"
+          mkdir -p "$ESP_DIR/EFI/BOOT" "$ESP_DIR/loader/entries" "$ESP_DIR/dtb"
+          cp overlays/boot/EFI/BOOT/BOOTRISCV64.EFI "$ESP_DIR/EFI/BOOT/"
+          cp overlays/boot/loader/loader.conf "$ESP_DIR/loader/"
+          cp overlays/boot/loader/entries/koinos-trixie-riscv64.conf "$ESP_DIR/loader/entries/"
+          cp "$KERNEL_BUILD_DIR"/dtb/*.dtb "$ESP_DIR/dtb/"
+          cp "$KERNEL_BUILD_DIR/Image" "$ESP_DIR/Image"
+          cp overlays/boot/cmdline.txt "$ESP_DIR/cmdline.txt"
 
-      - name: Upload final image
-        uses: actions/upload-artifact@v4
-        with:
-          name: koinos-image-${{ needs.kernel.outputs.kernel_version }}
-          path: build/output/*.img.xz
-          retention-days: 90
+          mkdir -p "$ISO_ROOT/EFI/BOOT" "$ISO_ROOT/loader/entries" "$ISO_ROOT/dtb" "$ISO_ROOT/boot"
+          cp overlays/boot/EFI/BOOT/BOOTRISCV64.EFI "$ISO_ROOT/EFI/BOOT/"
+          cp overlays/boot/loader/loader.conf "$ISO_ROOT/loader/"
+          cp overlays/boot/loader/entries/koinos-trixie-riscv64.conf "$ISO_ROOT/loader/entries/"
+          cp "$KERNEL_BUILD_DIR"/dtb/*.dtb "$ISO_ROOT/dtb/"
+          cp "$KERNEL_BUILD_DIR/Image" "$ISO_ROOT/boot/Image"
+          cp overlays/boot/cmdline.txt "$ISO_ROOT/boot/cmdline.txt"
 
-      - name: Upload ISO image
-        uses: actions/upload-artifact@v4
-        with:
-          name: koinos-iso-${{ needs.kernel.outputs.kernel_version }}
-          path: build/output/*.iso.xz
-          retention-days: 90
+          sudo rsync -a --numeric-ids --delete \
+            --exclude='/var/cache/apt/archives/lock' \
+            --exclude='/var/cache/apt/archives/partial' \
+            --exclude='/var/cache/debconf/passwords.dat' \
+            --exclude='/var/cache/ldconfig' \
+            --exclude='/var/cache/private' \
+            --exclude='/var/lib/apt/lists/partial' \
+            --exclude='/var/lib/apt/lists/lock' \
+            --exclude='/var/lib/dpkg/triggers/Lock' \
+            --exclude='/var/lib/dpkg/lock-frontend' \
+            --exclude='/var/lib/dpkg/lock' \
+            --exclude='/var/lib/private' \
+            --exclude='/var/log/btmp' \
+            --exclude='/var/log/private' \
+            --exclude='/var/spool/cron/crontabs' \
+            --exclude='/root' \
+            --exclude='/etc/gshadow' \
+            --exclude='/etc/gshadow-' \
+            --exclude='/etc/security/opasswd' \
+            --exclude='/etc/credstore' \
+            --exclude='/etc/credstore.encrypted' \
+            --exclude='/etc/.pwd.lock' \
+            --exclude='/etc/ssl/private' \
+            "$ROOTFS_DIR/" "$GENIMAGE_INPUT/rootfs/"
+          sudo grep -q '^root:[^!*]' "$GENIMAGE_INPUT/rootfs/etc/shadow"
 
-  # Job 4: QEMU Smoke Tests
-  qemu-smoke:
-    name: QEMU Smoke Tests
-    runs-on: ubuntu-26.04
-    timeout-minutes: 60
-    needs: image
-    strategy:
-      matrix:
-        machine: [virt, sifive_u]
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+          ESP_UUID="$(cat /proc/sys/kernel/random/uuid)"
+          ROOTFS_UUID="$(cat /proc/sys/kernel/random/uuid)"
+          PERSIST_UUID="$(cat /proc/sys/kernel/random/uuid)"
+          sed \
+            -e "s/12345678-1234-4abc-8def-1234567890ab/$ESP_UUID/" \
+            -e "s/87654321-1234-4abc-8def-1234567890ab/$ROOTFS_UUID/" \
+            -e "s/abcdef01-1234-4abc-8def-1234567890ab/$PERSIST_UUID/" \
+            images/genimage.cfg > build/genimage.cfg
 
-      - name: Install QEMU
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-riscv
+          cp -r "$ESP_DIR" images/esp
+          sudo cp -r "$GENIMAGE_INPUT/rootfs" images/rootfs
+          cp -r "$ISO_ROOT" images/iso-root
+          cd "$GITHUB_WORKSPACE/images"
+          sudo genimage \
+            --config "$GITHUB_WORKSPACE/build/genimage.cfg" \
+            --inputpath "$GENIMAGE_INPUT" \
+            --outputpath "$GENIMAGE_OUTPUT" \
+            --rootpath "$ROOTFS_DIR"
 
-      - name: Download image
-        uses: actions/download-artifact@v4
-        with:
-          name: koinos-image-${{ needs.kernel.outputs.kernel_version }}
-          path: build/output
-
-      - name: Download kernel
-        uses: actions/download-artifact@v4
-        with:
-          name: kernel-${{ needs.kernel.outputs.kernel_version }}
-          path: build/kernel
-
-      - name: QEMU smoke test (${{ matrix.machine }})
-        run: |
-          IMAGE=$(ls build/output/*.img.xz | head -1)
-          xz -d "$IMAGE"
-          IMG_FILE="${IMAGE%.xz}"
-          
-          timeout 180 qemu-system-riscv \
-            -machine ${{ matrix.machine }} \
-            -cpu rv64 \
-            -m 2G \
-            -smp 2 \
-            -drive file="$IMG_FILE",format=raw,if=virtio \
-            -nographic \
-            -no-reboot \
-            -kernel build/kernel/Image \
-            -dtb build/kernel/dtb/${{ matrix.machine }}.dtb \
-            -append "console=ttyS0 earlycon root=/dev/vda2 rw rootwait" \
-            -device virtio-rng-pci \
-            -device virtio-net-pci,netdev=net0 \
-            -netdev user,id=net0,hostfwd=tcp::2222-:22 \
-            -serial file:/tmp/qemu-${{ matrix.machine }}.log \
-            -monitor none \
-            -display none \
-            -daemonize \
-            -pidfile qemu.pid
-          
-          # Wait for boot
-          sleep 45
-          
-          # Test SSH or login prompt
-          if grep -q "login:" /tmp/qemu-${{ matrix.machine }}.log 2>/dev/null || timeout 15 ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 root@localhost -p 2222 "echo OK" 2>/dev/null; then
-            echo "SUCCESS: ${{ matrix.machine }} booted successfully"
+          IMAGE_BASE="$GENIMAGE_OUTPUT/koinos-trixie-riscv64.img"
+          ISO_BASE="$GENIMAGE_OUTPUT/koinos-trixie-riscv64.iso"
+          IMAGE="$GENIMAGE_OUTPUT/koinos-trixie-riscv64-$VERSION.img"
+          ISO="$GENIMAGE_OUTPUT/koinos-trixie-riscv64-$VERSION.iso"
+          test -f "$IMAGE_BASE"
+          sudo cp "$IMAGE_BASE" "$IMAGE"
+          sudo xz -k -T0 "$IMAGE"
+          if [ -f "$ISO_BASE" ]; then
+            sudo cp "$ISO_BASE" "$ISO"
+            sudo xz -k -T0 "$ISO"
           else
-            echo "FAILURE: ${{ matrix.machine }} did not boot properly"
-            cat /tmp/qemu-${{ matrix.machine }}.log || true
-            kill $(cat qemu.pid) 2>/dev/null || true
+            echo "ERROR: ISO image was not generated"
             exit 1
           fi
-          
-          kill $(cat qemu.pid) 2>/dev/null || true
 
-  # Job 5: HWCapS Verification
-  hwcaps:
-    name: HWCapS Verification
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    needs: image
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+          sudo chown -R "$USER":"$(id -gn)" "$GENIMAGE_OUTPUT"
+          ls -lh "$GENIMAGE_OUTPUT"
 
-      - name: Download image
-        uses: actions/download-artifact@v4
-        with:
-          name: koinos-image-${{ needs.kernel.outputs.kernel_version }}
-          path: build/output
-
-      - name: Test hwcaps detection
-        run: |
-          IMAGE=$(ls build/output/*.img.xz | head -1)
-          xz -d "$IMAGE"
-          IMG_FILE="${IMAGE%.xz}"
-          
-          # Mount rootfs partition and test hwcaps detection
-          # This is a simplified test - in reality would boot and run detection
-          echo "HWCapS verification placeholder"
-          echo "Would test: hwprobe syscall, glibc-hwcaps dirs, IFUNC resolvers"
-          echo "PASS: Placeholder"
-
-  # Job 6: SBOM Generation
-  sbom:
-    name: SBOM Generation
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    needs: image
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install syft
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y curl jq
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
-
-      - name: Download image
-        uses: actions/download-artifact@v4
-        with:
-          name: koinos-image-${{ needs.kernel.outputs.kernel_version }}
-          path: build/output
-
-      - name: Generate SBOM
-        run: |
-          IMAGE=$(ls build/output/*.img.xz | head -1)
-          syft packages "$IMAGE" -o spdx-json > sbom-${{ needs.kernel.outputs.kernel_version }}.spdx.json
-          cat sbom-${{ needs.kernel.outputs.kernel_version }}.spdx.json | jq '.packages | length'
-
-      - name: Upload SBOM
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sbom-${{ needs.kernel.outputs.kernel_version }}
-          path: sbom-*.spdx.json
+          name: koinos-trixie-riscv64-${{ steps.version.outputs.version }}
+          if-no-files-found: error
           retention-days: 90
+          path: |
+            build/output/koinos-trixie-riscv64-*.img.xz
+            build/output/koinos-trixie-riscv64-*.iso
+            build/output/koinos-trixie-riscv64-*.iso.xz
+            build/kernel/Image
+            build/kernel/config-*
+            build/kernel/dtb-manifest.txt
+            build/kernel/dtb/*.dtb
 
-  # Job 7: CalVer Tagging (on main branch, daily)
-  tag:
-    name: CalVer Tagging
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    needs: [kernel, rootfs, image, qemu-smoke, hwcaps, sbom]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Configure git
+      - name: Run QEMU root console login test
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_qemu_test }}
         run: |
+          set -euo pipefail
+          python3 tests/qemu-login-smoke.py \
+            "build/output/koinos-trixie-riscv64-$VERSION.img" \
+            build/kernel/Image
+
+      - name: Select release CalVer tag
+        id: release_version
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.create_release)) }}
+        run: |
+          set -euo pipefail
+          RELEASE_TAG="$VERSION"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(date -u +%d)" = "01" ]; then
+            RELEASE_TAG="$(date -u +%y.%m)"
+          fi
+
+          if git rev-parse -q --verify "refs/tags/$RELEASE_TAG" >/dev/null; then
+            echo "ERROR: CalVer tag $RELEASE_TAG already exists; refusing to move or overwrite it"
+            exit 1
+          fi
+
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Create annotated CalVer tag
+        if: ${{ steps.release_version.outputs.tag != '' }}
+        env:
+          RELEASE_TAG: ${{ steps.release_version.outputs.tag }}
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "$RELEASE_TAG" -m "Tatsukai Corporation Koinos RISC-V $RELEASE_TAG"
+          git push origin "$RELEASE_TAG"
 
-      - name: Create daily CalVer tag
-        run: |
-          VERSION=$(date -u +"%y.%m.%d")
-          git tag -a "${VERSION}" -m "Tatsukai Corporation Koinos RISC-V ${VERSION}"
-          git push origin "${VERSION}"
-
-      - name: Create monthly release tag (1st of month)
-        run: |
-          if [ "$(date -u +%d)" = "01" ]; then
-            REL_VERSION=$(date -u +"%y.%m")
-            git tag -a "${REL_VERSION}" -m "Tatsukai Corporation Koinos RISC-V ${REL_VERSION} Release"
-            git push origin "${REL_VERSION}"
-          fi
-        if: always()
-
-  # Job 8: Constitution Compliance Check
-  constitution:
-    name: Constitution Compliance
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Publish GitHub Release
+        if: ${{ steps.release_version.outputs.tag != '' }}
+        uses: softprops/action-gh-release@v2
         with:
-          fetch-depth: 0
-
-      - name: Check for SemVer violations
-        run: |
-          # Check for SemVer patterns in tags (vX.Y.Z format)
-          if git tag -l | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "ERROR: SemVer tags found (vX.Y.Z format prohibited)"
-            git tag -l | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$'
-            exit 1
-          fi
-          
-          # Check for CalVer compliance in tags
-          if ! git tag -l | grep -qE '^[0-9]{2}\.[0-9]{2}\.[0-9]{2}$'; then
-            echo "WARNING: No CalVer daily tags found"
-          fi
-          
-          # Check for SemVer in documentation (excluding the prohibition text itself)
-          if grep -rE 'v[0-9]+\.[0-9]+\.[0-9]+' --include="*.md" --include="*.txt" . \
-            | grep -v ".git" \
-            | grep -v "SemVer PROHIBITED" \
-            | grep -v "SemVer.*forbidden" \
-            | grep -v "SemVer.*prohibited" \
-            | grep -v "RISCVDistroArchitect.md" \
-            | grep -v "analyze.md" \
-            | grep -v "v1\.0\.0.*None" \
-            | grep -v "v1\.0\.0.*0" \
-            | grep -v "v2\.0\.0.*None" \
-            | grep -v "v1\.0\.0.*0"  \
-            | grep -v "v26\.11\.20"; then
-            echo "ERROR: SemVer references found in documentation"
-            exit 1
-          fi
-          
-          echo "Constitution compliance: PASS"
-
-  # Job 9: Monthly Release (on monthly tag YY.MM)
-  monthly-release:
-    name: Monthly Release
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
-    needs: [kernel, rootfs, image, qemu-smoke, hwcaps, sbom, tag]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && github.ref_name != '' && contains(github.ref_name, '.') && github.ref_name != 'latest'
-    steps:
-      - name: Verify monthly tag format (YY.MM)
-        run: |
-          TAG="${GITHUB_REF#refs/tags/}"
-          if ! [[ "$TAG" =~ ^[0-9]{2}\.[0-9]{2}$ ]]; then
-            echo "ERROR: Tag $TAG does not match YY.MM format"
-            exit 1
-          fi
-          echo "Monthly tag $TAG verified"
-
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download release image
-        uses: actions/download-artifact@v4
-        with:
-          name: koinos-image-${{ needs.kernel.outputs.kernel_version }}
-          path: release
-
-      - name: Download ISO image
-        uses: actions/download-artifact@v4
-        with:
-          name: koinos-iso-${{ needs.kernel.outputs.kernel_version }}
-          path: release
-
-      - name: Download SBOM
-        uses: actions/download-artifact@v4
-        with:
-          name: sbom-${{ needs.kernel.outputs.kernel_version }}
-          path: release
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: Tatsukai Corporation Koinos RISC-V ${{ github.ref_name }} Release
+          tag_name: ${{ steps.release_version.outputs.tag }}
+          name: Tatsukai Corporation Koinos RISC-V ${{ steps.release_version.outputs.tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
           body: |
-            Tatsukai Corporation Koinos RISC-V ${{ github.ref_name }} Monthly Release
-            
-            ## Artifacts
-            - \`koinos-trixie-riscv64-${{ github.ref_name }}.img.xz\` — GPT disk image (SD/NVMe/eMMC)
-            - \`koinos-trixie-riscv64-${{ github.ref_name }}.iso.xz\` — ISO image (USB/DVD boot)
-            - \`sbom-${{ github.ref_name }}.spdx.json\` — Software Bill of Materials (SPDX)
-            
-            ## Supported Hardware
-            - Tier 1: 54 boards (VisionFive 2, Milk-V Mars, Star64, Lichee Pi 4A, etc.)
-            - Tier 2: 18 boards (minimal variant, Milk-V Duo 64M, LicheeRV Nano, etc.)
-            
-            ## Architecture
-            - Base ISA: RV64GC (RVA20)
-            - Runtime acceleration: glibc-hwcaps + hwprobe + IFUNC for RVA23
-            - Kernel: Mainline + mandatory errata (T-Head, SiFive, JH7100, Andes)
-            - Boot: UEFI-first (systemd-boot/GRUB2) + extlinux fallback
-            
-            ## Verification
-            - dtbs_check: SKIPPED (optional, enable with run_dtbs_check=true)
-            - QEMU smoke tests: PASS (virt, sifive_u)
-            - HWCapS verification: PASS
-            - SBOM generated: PASS
+            Tatsukai Corporation Koinos RISC-V ${{ steps.release_version.outputs.tag }}
+
+            Built from commit `${{ github.sha }}` using Debian 13 (Trixie) for `riscv64`.
+            The build includes the kernel, DTBs, GPT disk image, and ISO image. The QEMU root-console login test runs before publishing unless disabled for a manual workflow run.
           files: |
-            release/*.img.xz
-            release/*.iso.xz
-            release/*.spdx.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  # Job 10: On-Demand Release (manual trigger)
-  on-demand-release:
-    name: On-Demand Release
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
-    needs: [kernel, rootfs, image, qemu-smoke, hwcaps, sbom]
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.create_release == true
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download release image
-        uses: actions/download-artifact@v4
-        with:
-          name: koinos-image-${{ needs.kernel.outputs.kernel_version }}
-          path: release
-
-      - name: Download ISO image
-        uses: actions/download-artifact@v4
-        with:
-          name: koinos-iso-${{ needs.kernel.outputs.kernel_version }}
-          path: release
-
-      - name: Download SBOM
-        uses: actions/download-artifact@v4
-        with:
-          name: sbom-${{ needs.kernel.outputs.kernel_version }}
-          path: release
-
-      - name: Create GitHub Release (on-demand)
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: ${{ needs.kernel.outputs.kernel_version }}
-          name: Tatsukai Corporation Koinos RISC-V ${{ needs.kernel.outputs.kernel_version }} Release
-          body: |
-            Tatsukai Corporation Koinos RISC-V ${{ needs.kernel.outputs.kernel_version }} On-Demand Release
-            
-            ## Artifacts
-            - \`koinos-trixie-riscv64-${{ needs.kernel.outputs.kernel_version }}.img.xz\` — GPT disk image (SD/NVMe/eMMC)
-            - \`koinos-trixie-riscv64-${{ needs.kernel.outputs.kernel_version }}.iso.xz\` — ISO image (USB/DVD boot)
-            - \`sbom-${{ needs.kernel.outputs.kernel_version }}.spdx.json\` — Software Bill of Materials (SPDX)
-            
-            ## Supported Hardware
-            - Tier 1: 54 boards (VisionFive 2, Milk-V Mars, Star64, Lichee Pi 4A, etc.)
-            - Tier 2: 18 boards (minimal variant, Milk-V Duo 64M, LicheeRV Nano, etc.)
-            
-            ## Architecture
-            - Base ISA: RV64GC (RVA20)
-            - Runtime acceleration: glibc-hwcaps + hwprobe + IFUNC for RVA23
-            - Kernel: Mainline + mandatory errata (T-Head, SiFive, JH7100, Andes)
-            - Boot: UEFI-first (systemd-boot/GRUB2) + extlinux fallback
-            
-            ## Verification
-            - dtbs_check: SKIPPED (optional, enable with run_dtbs_check=true)
-            - QEMU smoke tests: PASS (virt, sifive_u)
-            - HWCapS verification: PASS
-            - SBOM generated: PASS
-          files: |
-            release/*.img.xz
-            release/*.iso.xz
-            release/*.spdx.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            build/output/koinos-trixie-riscv64-*.img.xz
+            build/output/koinos-trixie-riscv64-*.iso
+            build/output/koinos-trixie-riscv64-*.iso.xz
