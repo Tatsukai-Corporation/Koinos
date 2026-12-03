@@ -92,7 +92,7 @@ jobs:
             dwarves \
             device-tree-compiler \
             gcc-riscv64-linux-gnu \
-            qemu-system-riscv \
+            qemu-system-misc \
             qemu-user-binfmt \
             binfmt-support \
             mmdebstrap \
