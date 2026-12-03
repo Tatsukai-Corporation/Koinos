@@ -1,11 +1,16 @@
 #!/bin/bash
 # Tatsukai Corporation Koinos RISC-V RVA23 Opt-In Enabler
-# Activates RVA23-optimized packages and compiler flags
+# Applies RVA23 runtime and compiler flags for locally built software
 
 set -euo pipefail
 
 echo "=== Tatsukai Corporation Koinos RISC-V RVA23 Opt-In Enabler ==="
 echo ""
+
+# Remove stale APT configuration from earlier images. RVA23 packages are not
+# currently published in a Koinos repository; APT uses Debian Trixie directly.
+rm -f /etc/apt/sources.list.d/koinos-rva23.list
+rm -f /etc/apt/preferences.d/koinos-rva23
 
 # Check if running on RVA23-capable hardware
 if ! grep -q "riscv_hwprobe" /proc/kallsyms 2>/dev/null; then
@@ -39,13 +44,6 @@ if grep -q "riscv_hwprobe" /proc/kallsyms 2>/dev/null; then
     ' 2>/dev/null || true
 fi
 
-# Enable RVA23 APT repository
-if [[ -f /etc/apt/sources.list.d/koinos-rva23.list ]]; then
-    sed -i 's/^# deb/deb/' /etc/apt/sources.list.d/koinos-rva23.list
-    echo "Enabled RVA23 APT repository"
-    apt-get update
-fi
-
 # Set environment variables for current session
 export GLIBC_HWCAPS_MASK=RVA23U64
 export CFLAGS="-march=rva23u64 -mtune=generic"
@@ -58,4 +56,5 @@ echo "  export GLIBC_HWCAPS_MASK=RVA23U64"
 echo "  export CFLAGS=\"-march=rva23u64 -mtune=generic\""
 echo "  export CXXFLAGS=\"-march=rva23u64 -mtune=generic\""
 echo ""
-echo "Run 'apt update && apt upgrade' to install RVA23-optimized packages"
+echo "No RVA23 APT repository is configured; APT uses Debian Trixie riscv64 packages."
+echo "These flags affect software compiled in this shell, not installed Debian packages."

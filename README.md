@@ -38,7 +38,7 @@ On RVA23-capable hardware (SpacemiT K3, future RVA23 servers), Tatsukai Corporat
 |-----------|---------|
 | **glibc-hwcaps** | Dynamic loading of optimized shared libraries (`openssl`, `libgcrypt`, `libjpeg-turbo`) when `hwprobe` reports RVA23U64 support |
 | **IFUNC resolvers** | Per-function runtime selection of RVV 1.0 vectorized routines via `RISCV_HWPROBE_KEY_IMA_EXT_0` |
-| **Optional RVA23 overlay** | Separate opt-in repository compiled with `rva23_defconfig` / `-march=rva23u64` for whole-system optimization |
+| **Optional RVA23 build flags** | Apply `-march=rva23u64` when compiling local workloads; packages remain sourced from Debian Trixie |
 
 This provides **performance on new silicon without breaking old silicon**.
 

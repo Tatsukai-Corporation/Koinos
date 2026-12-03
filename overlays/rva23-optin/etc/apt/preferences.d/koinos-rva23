@@ -1,5 +1,0 @@
-# Tatsukai Corporation Koinos RISC-V RVA23 Opt-In Pinning
-# Packages from the RVA23 repository have higher priority when enabled
-Package: *
-Pin: release o=Tatsukai Corporation Koinos RISC-V, a=trixie-rva23
-Pin-Priority: 990

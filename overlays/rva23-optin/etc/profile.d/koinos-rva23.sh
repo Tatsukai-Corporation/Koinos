@@ -13,4 +13,4 @@
 # export RVV_ENABLE=1
 
 echo "Tatsukai Corporation Koinos RISC-V RVA23 Opt-In environment loaded"
-echo "Run 'koinos-rva23-enable' to activate RVA23 optimizations"
+echo "Run 'koinos-rva23-enable' to set local RVA23 runtime/compiler flags (no APT repo)"
