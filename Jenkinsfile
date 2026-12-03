@@ -492,7 +492,7 @@ pipeline {
                         "${ROOTFS_DIR}/" "${GENIMAGE_INPUT}/rootfs/"
 
                     # Verify the authentication database survived the staging copy.
-                    if ! grep -q '^root:[^!*]' "${GENIMAGE_INPUT}/rootfs/etc/shadow"; then
+                    if ! ${SUDO} grep -q '^root:[^!*]' "${GENIMAGE_INPUT}/rootfs/etc/shadow"; then
                         echo "ERROR: Root password entry missing from staged rootfs"
                         exit 1
                     fi

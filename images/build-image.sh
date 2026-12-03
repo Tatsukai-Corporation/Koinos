@@ -94,7 +94,7 @@ fi
 # Set a deterministic initial root password instead of invoking the interactive
 # passwd service at boot. CI and console users can change it after first login.
 echo "root:koinos" | chroot "$ROOTFS_DIR" chpasswd
-if ! grep -q '^root:[^!*]' "$ROOTFS_DIR/etc/shadow"; then
+if ! chroot "$ROOTFS_DIR" sh -c "grep -q '^root:[^!*]' /etc/shadow"; then
     echo "ERROR: Root password entry missing after chpasswd"
     exit 1
 fi
