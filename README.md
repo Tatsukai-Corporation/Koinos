@@ -81,41 +81,75 @@ M-Mode BootROM → SPL (FSBL) → FIT (OpenSBI PLATFORM=generic + U-Boot S-Mode)
 
 ## Quick Start
 
-### 1. Download Artifacts
+### Run the latest build in QEMU
 
-**From Jenkins (latest successful build):**
+Install the host tools:
+
 ```bash
-# GPT disk image (for SD/NVMe/eMMC)
-wget https://jenkins.tatsukai.com/job/Koinos-Release/lastSuccessfulBuild/artifact/build/output/koinos-trixie-riscv64-*.img.xz
+# macOS
+brew install qemu xz
 
-# ISO image (for USB/DVD boot)
-wget https://jenkins.tatsukai.com/job/Koinos-Release/lastSuccessfulBuild/artifact/build/output/koinos-trixie-riscv64-*.iso.xz
-
-# Uncompressed ISO (ready to burn)
-wget https://jenkins.tatsukai.com/job/Koinos-Release/lastSuccessfulBuild/artifact/build/output/koinos-trixie-riscv64-*.iso
+# Debian/Ubuntu
+sudo apt-get update
+sudo apt-get install -y qemu-system-riscv xz-utils curl python3
 ```
 
-### 2. Flash the Image
+From a clone of this repository, download the latest successful Jenkins build
+and boot it interactively:
+
+```bash
+./scripts/run-qemu.sh
+```
+
+The script downloads the compressed GPT image and matching kernel into
+`~/koinos-test`, replaces any old extracted image, and starts a serial console.
+Use `--build 90` to select a specific successful Jenkins build, or `--dir`,
+`--memory`, and `--cpus` to override the defaults. Run
+`./scripts/run-qemu.sh --help` for all options.
+
+At the `login:` prompt, enter username `root` and password `koinos`. The
+password is not echoed as you type. Exit QEMU with **Ctrl-A**, then **X**.
+
+This direct-kernel QEMU boot has no network adapter, so the guest cannot reach
+APT mirrors or the internet. This does not affect boot or console login.
+
+To run the automated console-login check instead of the interactive VM:
+
+```bash
+python3 tests/qemu-login-smoke.py ~/koinos-test/koinos.img ~/koinos-test/Image
+```
+
+### Flash the image
+
+Download the `.img.xz` artifact from the **Artifacts** section of the latest
+successful [Jenkins build](https://jenkins.tatsukai.com/job/Koinos-Release/),
+then write it to the target device:
 
 ```bash
 # Decompress and write to target media (SD card, NVMe, or eMMC)
-xz -d koinos-trixie-riscv64.img.xz
-sudo dd if=koinos-trixie-riscv64.img of=/dev/sdX bs=4M status=progress conv=fsync
+IMAGE_XZ=$(find . -type f -name 'koinos-trixie-riscv64-*.img.xz' -print -quit)
+if [[ -z "$IMAGE_XZ" ]]; then echo "Download the .img.xz artifact first"; exit 1; fi
+xz -dkf "$IMAGE_XZ"
+sudo dd if="${IMAGE_XZ%.xz}" of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 > **Replace `/dev/sdX`** with your actual target device (e.g., `/dev/mmcblk0`, `/dev/nvme0n1`). **Double-check** — `dd` is destructive.
 
-### 3. Burn ISO to USB
+### Burn ISO to USB
+
+Download the `.iso.xz` artifact from the **Artifacts** section of the selected
+successful Jenkins build, then decompress and write it to USB:
 
 ```bash
-# Decompress ISO if needed
-xz -d koinos-trixie-riscv64.iso.xz
+ISO_XZ=$(find . -type f -name 'koinos-trixie-riscv64-*.iso.xz' -print -quit)
+if [[ -z "$ISO_XZ" ]]; then echo "Download the .iso.xz artifact first"; exit 1; fi
+xz -dkf "$ISO_XZ"
 
 # Burn to USB
-sudo dd if=koinos-trixie-riscv64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if="${ISO_XZ%.xz}" of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
-### 4. Connect Serial Console
+### Connect a serial console
 
 Most RISC-V boards expose a UART for early boot debugging:
 
@@ -129,7 +163,7 @@ Flow control: None
 
 You will see: **OpenSBI → U-Boot → systemd-boot/GRUB2 → Linux kernel → systemd**
 
-### 5. Paging Fallback (If Needed)
+### Paging fallback (if needed)
 
 If a board, emulator, or runtime struggles with 5-level paging (`Sv57`), append to kernel command line:
 
@@ -188,10 +222,13 @@ koinos/
 │   └── contributing/   # Contribution guides
 ├── tests/              # Validation scripts
 │   ├── qemu-smoke.sh   # QEMU boot test
+│   ├── qemu-login-smoke.py # Automated QEMU console-login check
 │   ├── dtbs-check.sh   # make dtbs_check wrapper
 │   ├── hwcaps-verify.sh # Runtime hwcaps verification
 │   ├── test-iso-debian.sh # ISO test suite for Debian agents
 │   └── test-iso-macos.sh  # ISO test suite for macOS (Apple Silicon)
+├── scripts/
+│   └── run-qemu.sh     # Download latest successful image and boot interactively
 ├── speckit/            # Spec Kit specification artifacts (versioned)
 │   ├── current -> 26.11.20    # Symlink to latest version
 │   ├── 26.11.20/             # CalVer daily build snapshot
@@ -298,7 +335,7 @@ The project uses a **Jenkins declarative pipeline** (`Jenkinsfile`) that runs on
 | **Install Custom Packages** | Extract `.deb` packages into rootfs |
 | **Assemble Disk Images** | `genimage` creates GPT `.img` and ISO `.iso` |
 | **Compress Images** | `xz -k` creates `.xz` archives, keeps uncompressed files |
-| **QEMU Smoke Test** | Boots the `virt` image, sets a first-boot root password, and verifies console login |
+| **QEMU Smoke Test** | Boots the `virt` image and verifies root console login |
 
 ### Key Pipeline Features
 
