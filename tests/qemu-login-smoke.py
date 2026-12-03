@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 
-PASSWORD = b"KoinosSmoke42!"
+PASSWORD = b"koinos"
 
 
 def wait_for(process, selector, output, pattern, timeout, offset=0):
@@ -78,10 +78,6 @@ def main():
     selector.register(process.stdout, selectors.EVENT_READ)
 
     try:
-        wait_for(process, selector, output, re.compile(rb"New password:"), args.timeout)
-        send_line(process, PASSWORD)
-        wait_for(process, selector, output, re.compile(rb"Retype new password:"), 30)
-        send_line(process, PASSWORD)
         wait_for(process, selector, output, re.compile(rb"login:"), args.timeout)
 
         send_line(process, b"root")
@@ -100,7 +96,7 @@ def main():
             offset=marker_start,
         )
 
-        print("QEMU first-boot password setup and root console login passed")
+        print("QEMU root console login passed")
         return 0
     except (OSError, RuntimeError, TimeoutError) as error:
         print(f"QEMU login smoke test failed: {error}", file=sys.stderr)

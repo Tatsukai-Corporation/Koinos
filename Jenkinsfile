@@ -308,9 +308,9 @@ pipeline {
                         ${SUDO} cp -r "${OVERLAYS_DIR}/rva23-optin"/* "${ROOTFS_DIR}/"
                     fi
 
-                    ${SUDO} mkdir -p "${ROOTFS_DIR}/etc/systemd/system/multi-user.target.wants"
-                    ${SUDO} ln -sf ../koinos-firstboot.service \
-                        "${ROOTFS_DIR}/etc/systemd/system/multi-user.target.wants/koinos-firstboot.service"
+                    # Set a deterministic initial root password instead of starting an
+                    # interactive passwd process during every first boot.
+                    echo "root:koinos" | ${SUDO} chroot "${ROOTFS_DIR}" chpasswd
                     
                     echo "Overlays applied"
                 '''

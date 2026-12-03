@@ -91,9 +91,9 @@ if [[ -d "$OVERLAYS_DIR/usr" ]]; then
     cp -r "$OVERLAYS_DIR/usr"/* "$ROOTFS_DIR/usr/"
 fi
 
-mkdir -p "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants"
-ln -sf ../koinos-firstboot.service \
-    "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants/koinos-firstboot.service"
+# Set a deterministic initial root password instead of invoking the interactive
+# passwd service at boot. CI and console users can change it after first login.
+echo "root:koinos" | chroot "$ROOTFS_DIR" chpasswd
 
 # Step 4: Install kernel + DTBs into rootfs
 echo "=== Step 4: Installing Kernel + DTBs ==="
