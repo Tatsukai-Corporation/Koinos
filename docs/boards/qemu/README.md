@@ -26,7 +26,8 @@ qemu-system-riscv64 \
     -m 2G \
     -smp 2 \
     -kernel build/kernel/Image \
-    -drive file=koinos-trixie-riscv64-26.11.20.img,format=raw,if=virtio \
+    -drive file=koinos-trixie-riscv64-26.11.20.img,format=raw,if=none,id=rootdisk \
+    -device virtio-blk-device,drive=rootdisk \
     -append "console=ttyS0,115200 earlycon root=/dev/vda2 rw rootwait" \
     -display none -monitor none -serial stdio \
     -no-reboot \
