@@ -482,8 +482,6 @@ pipeline {
                         --exclude='/var/log/private' \
                         --exclude='/var/spool/cron/crontabs' \
                         --exclude='/root' \
-                        --exclude='/etc/shadow' \
-                        --exclude='/etc/shadow-' \
                         --exclude='/etc/gshadow' \
                         --exclude='/etc/gshadow-' \
                         --exclude='/etc/security/opasswd' \
@@ -492,6 +490,12 @@ pipeline {
                         --exclude='/etc/.pwd.lock' \
                         --exclude='/etc/ssl/private' \
                         "${ROOTFS_DIR}/" "${GENIMAGE_INPUT}/rootfs/"
+
+                    # Verify the authentication database survived the staging copy.
+                    if ! grep -q '^root:[^!*]' "${GENIMAGE_INPUT}/rootfs/etc/shadow"; then
+                        echo "ERROR: Root password entry missing from staged rootfs"
+                        exit 1
+                    fi
                     
                     # Generate dynamic UUIDs for partitions (uuidgen may not be installed, use /proc or python)
                     if command -v uuidgen >/dev/null 2>&1; then

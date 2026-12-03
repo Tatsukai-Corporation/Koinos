@@ -94,6 +94,10 @@ fi
 # Set a deterministic initial root password instead of invoking the interactive
 # passwd service at boot. CI and console users can change it after first login.
 echo "root:koinos" | chroot "$ROOTFS_DIR" chpasswd
+if ! grep -q '^root:[^!*]' "$ROOTFS_DIR/etc/shadow"; then
+    echo "ERROR: Root password entry missing after chpasswd"
+    exit 1
+fi
 
 # Step 4: Install kernel + DTBs into rootfs
 echo "=== Step 4: Installing Kernel + DTBs ==="
