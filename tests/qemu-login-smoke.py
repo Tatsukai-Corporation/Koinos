@@ -91,7 +91,7 @@ def main():
             process,
             selector,
             output,
-            re.compile(rb"(?:^|\r?\n)0\r?\n"),
+            re.compile(rb"(?<![0-9])0(?![0-9])"),
             30,
             offset=marker_start,
         )
