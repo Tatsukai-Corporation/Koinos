@@ -102,11 +102,19 @@ jobs:
             kmod \
             git \
             python3-pip \
+            python3-venv \
             rsync \
             dosfstools \
             mtools \
             genisoimage
-          sudo pip3 install --break-system-packages dtschema
+
+      - name: Install dtschema for optional DTB validation
+        if: ${{ inputs.run_dtbs_check }}
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/dtschema"
+          "$RUNNER_TEMP/dtschema/bin/python" -m pip install dtschema
+          echo "$RUNNER_TEMP/dtschema/bin" >> "$GITHUB_PATH"
 
       - name: Set up qemu-user binfmt
         run: |
