@@ -1,15 +1,15 @@
-# Agile611 Koinos RISC-V Vendor BSP Upstream Tracking
+# Tatsukai Corporation Koinos RISC-V Vendor BSP Upstream Tracking
 
 **Version:** 26.11.20  
 **Last Updated:** 2026-11-20
 
 ## Overview
 
-This document tracks the upstreaming status of vendor BSP patches for each SoC supported by Agile611 Koinos RISC-V. The goal is to upstream all patches within 2 kernel cycles (approximately 6-8 months).
+This document tracks the upstreaming status of vendor BSP patches for each SoC supported by Tatsukai Corporation Koinos RISC-V. The goal is to upstream all patches within 2 kernel cycles (approximately 6-8 months).
 
 ## Tracking Matrix
 
-| Vendor | SoC | Upstream Repo | Agile611 Koinos RISC-V Package | Patches Pending | Upstream Status | Target Kernel |
+| Vendor | SoC | Upstream Repo | Tatsukai Corporation Koinos RISC-V Package | Patches Pending | Upstream Status | Target Kernel |
 |--------|-----|---------------|---------------|-----------------|-----------------|---------------|
 | T-Head | TH1520 | revyos/th1520-linux-kernel | koinos-bsp-th1520 | AON, PMU, GPU, VPU, Thermal | 40% upstreamed | 6.8 |
 | StarFive | JH7110 | starfive-tech/linux | koinos-bsp-jh7110 | GPU, VPU, PCIe, DDR | 60% upstreamed | 6.7 |
@@ -108,12 +108,12 @@ This document tracks the upstreaming status of vendor BSP patches for each SoC s
 
 ### Workflow
 
-1. **Identify** patches in Agile611 Koinos RISC-V BSP packages
+1. **Identify** patches in Tatsukai Corporation Koinos RISC-V BSP packages
 2. **Clean up** patches for upstream submission (coding style, commit messages)
 3. **Submit** to appropriate upstream repository (LKML, vendor tree, etc.)
 4. **Track** PR status in this document
-5. **Test** upstream patches in Agile611 Koinos RISC-V CI
-5. **Remove** from Agile611 Koinos RISC-V package once merged upstream
+5. **Test** upstream patches in Tatsukai Corporation Koinos RISC-V CI
+5. **Remove** from Tatsukai Corporation Koinos RISC-V package once merged upstream
 
 ### Patch Submission Checklist
 

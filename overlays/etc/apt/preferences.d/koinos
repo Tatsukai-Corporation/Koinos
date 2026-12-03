@@ -1,4 +1,4 @@
-# Agile611 Koinos RISC-V APT Pinning — Prioritize Agile611 Koinos RISC-V packages
+# Tatsukai Corporation Koinos RISC-V APT Pinning — Prioritize Tatsukai Corporation Koinos RISC-V packages
 Package: koinos-*
 Pin: origin ""
 Pin-Priority: 1001

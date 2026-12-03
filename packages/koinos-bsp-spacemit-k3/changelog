@@ -7,4 +7,4 @@ koinos-bsp-spacemit-k3 (1.0-1~koinos1) trixie; urgency=medium
   * NPU driver support (16 TOPS A100)
   * RVV 1.0 vector acceleration via hwcaps/IFUNC
 
- -- Agile611 Koinos RISC-V Project <koinos@agile611.com>  Wed, 20 Nov 2026 13:00:00 +0100
+ -- Tatsukai Corporation Koinos RISC-V Project <koinos@agile611.com>  Wed, 20 Nov 2026 13:00:00 +0100

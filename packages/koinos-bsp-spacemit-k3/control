@@ -1,19 +1,19 @@
 Source: koinos-bsp-spacemit-k3
 Section: kernel
 Priority: optional
-Maintainer: Agile611 Koinos RISC-V Project <koinos@agile611.com>
+Maintainer: Tatsukai Corporation Koinos RISC-V Project <koinos@agile611.com>
 Build-Depends: debhelper-compat (= 13), linux-headers-riscv64-cross, gcc-riscv64-linux-gnu
 Standards-Version: 4.6.2
-Homepage: https://github.com/agile611/Agile611 Koinos RISC-V
-Vcs-Git: https://github.com/agile611/Agile611 Koinos RISC-V.git
-Vcs-Browser: https://github.com/agile611/Agile611 Koinos RISC-V
+Homepage: https://github.com/agile611/Tatsukai Corporation Koinos RISC-V
+Vcs-Git: https://github.com/agile611/Tatsukai Corporation Koinos RISC-V.git
+Vcs-Browser: https://github.com/agile611/Tatsukai Corporation Koinos RISC-V
 
 Package: koinos-bsp-spacemit-k3
 Architecture: all
 Multi-Arch: foreign
 Depends: ${misc:Depends}, linux-image-riscv64, koinos-hwcaps, koinos-hwcaps-ifunc
 Recommends: koinos-bsp-spacemit-k3-firmware, koinos-bsp-spacemit-k3-npu
-Description: Agile611 Koinos RISC-V BSP for SpacemiT K3 (Pico-ITX, CoM260 TQ, K3 AI Book)
+Description: Tatsukai Corporation Koinos RISC-V BSP for SpacemiT K3 (Pico-ITX, CoM260 TQ, K3 AI Book)
  This package provides Board Support Package for SpacemiT K3 SoC
  (X100 + A100, RVA23 profile) used in Pico-ITX, CoM260 TQ, K3 AI Book,
  DeepComputing Mainboard III, and C2201 dual-socket server.
@@ -37,7 +37,7 @@ Package: koinos-bsp-spacemit-k3-firmware
 Architecture: all
 Multi-Arch: foreign
 Depends: ${misc:Depends}, koinos-bsp-spacemit-k3
-Description: Agile611 Koinos RISC-V BSP for SpacemiT K3 - Firmware blobs
+Description: Tatsukai Corporation Koinos RISC-V BSP for SpacemiT K3 - Firmware blobs
  This package provides firmware blobs for K3 peripherals
  including PMIC, LPDDR5 PHY, UFS, and NPU firmware.
  .
@@ -47,7 +47,7 @@ Package: koinos-bsp-spacemit-k3-npu
 Architecture: all
 Multi-Arch: foreign
 Depends: ${misc:Depends}, koinos-bsp-spacemit-k3
-Description: Agile611 Koinos RISC-V BSP for SpacemiT K3 - NPU support (16 TOPS A100)
+Description: Tatsukai Corporation Koinos RISC-V BSP for SpacemiT K3 - NPU support (16 TOPS A100)
  This package provides NPU driver and runtime for A100 NPU
  in SpacemiT K3 SoC (16 TOPS INT8).
  .

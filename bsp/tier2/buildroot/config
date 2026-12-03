@@ -1,4 +1,4 @@
-# Agile611 Koinos RISC-V Tier 2 Buildroot Configuration
+# Tatsukai Corporation Koinos RISC-V Tier 2 Buildroot Configuration
 # Minimal musl + BusyBox rootfs for 64-512 MB boards
 # Shares kernel and DTBs with Tier 1
 
@@ -23,7 +23,7 @@ BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_6_VERSION="6.6.58"
 
 # System configuration
 BR2_TARGET_GENERIC_HOSTNAME="koinos-tier2"
-BR2_TARGET_GENERIC_ISSUE="Agile611 Koinos RISC-V Tier 2 - Minimal RISC-V Distribution\n"
+BR2_TARGET_GENERIC_ISSUE="Tatsukai Corporation Koinos RISC-V Tier 2 - Minimal RISC-V Distribution\n"
 BR2_TARGET_GENERIC_PASSWD_SHA512=y
 BR2_ROOTFS_USERS_TABLES="system/skeleton/etc/users_table.txt"
 BR2_ROOTFS_DEVICE_TABLE="system/skeleton/etc/device_table.txt"
@@ -168,4 +168,4 @@ BR2_ROOTFS_POST_IMAGE_SCRIPT="$(BR2_EXTERNAL_KOINV_PATH)/bsp/tier2/post-image.sh
 # External tree
 BR2_EXTERNAL=y
 BR2_EXTERNAL_KOINV_PATH="$(TOPDIR)/../bsp/tier2"
-BR2_EXTERNAL_KOINV_DESC="Agile611 Koinos RISC-V Tier 2 Buildroot external tree"
+BR2_EXTERNAL_KOINV_DESC="Tatsukai Corporation Koinos RISC-V Tier 2 Buildroot external tree"

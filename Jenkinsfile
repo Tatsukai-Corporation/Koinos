@@ -1,6 +1,6 @@
 #!/usr/bin/env groovy
 /**
- * Agile611 Koinos RISC-V Jenkins Pipeline
+ * Tatsukai Corporation Koinos RISC-V Jenkins Pipeline
  * Builds kernel, rootfs, GPT disk image (.img.xz) and ISO image (.iso.xz)
  * for Debian 13 "Trixie" on riscv64 architecture
  *
@@ -47,7 +47,7 @@ pipeline {
             steps {
                 sh '''
                     set -euo pipefail
-                    echo "=== Agile611 Koinos RISC-V Jenkins Build ==="
+                    echo "=== Tatsukai Corporation Koinos RISC-V Jenkins Build ==="
                     echo "Version: ${VERSION}"
                     echo "Workspace: ${WORKSPACE}"
                     echo "Build dir: ${BUILD_DIR}"

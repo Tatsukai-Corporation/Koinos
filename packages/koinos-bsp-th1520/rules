@@ -14,7 +14,7 @@ override_dh_auto_configure:
 
 	# Create module loading rules
 	cat > debian/tmp/etc/modules-load.d/koinos-th1520.conf << 'MODEOF'
-# Agile611 Koinos RISC-V TH1520 modules
+# Tatsukai Corporation Koinos RISC-V TH1520 modules
 th1520_aon
 th1520_pmu
 th1520_thermal
@@ -23,14 +23,14 @@ MODEOF
 
 	# Create modprobe rules
 	cat > debian/tmp/etc/modprobe.d/koinos-th1520.conf << 'MODEOF'
-# Agile611 Koinos RISC-V TH1520 module options
+# Tatsukai Corporation Koinos RISC-V TH1520 module options
 options th1520_thermal polling_interval=1000
 options th1520_pmu enable_deep_sleep=1
 MODEOF
 
 	# Create udev rules
 	cat > debian/tmp/etc/udev/rules.d/99-koinos-th1520.rules << 'UDEOF'
-# Agile611 Koinos RISC-V TH1520 udev rules
+# Tatsukai Corporation Koinos RISC-V TH1520 udev rules
 SUBSYSTEM=="thermal", KERNEL=="thermal_zone*", ATTR{type}=="cpu-thermal", TAG+="systemd"
 SUBSYSTEM=="pmu", KERNEL=="pmu*", TAG+="systemd"
 UDEOF

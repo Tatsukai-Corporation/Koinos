@@ -1,6 +1,6 @@
 #!/bin/bash
-# Agile611 Koinos RISC-V QEMU Smoke Test Automation
-# Tests QEMU virt and sifive_u machines with Agile611 Koinos RISC-V image
+# Tatsukai Corporation Koinos RISC-V QEMU Smoke Test Automation
+# Tests QEMU virt and sifive_u machines with Tatsukai Corporation Koinos RISC-V image
 
 set -euo pipefail
 
@@ -27,7 +27,7 @@ usage() {
     cat << USAGE
 Usage: $0 <image.xz> <kernel> <dtb_dir> [options]
 
-Tests Agile611 Koinos RISC-V image on QEMU virt and sifive_u machines.
+Tests Tatsukai Corporation Koinos RISC-V image on QEMU virt and sifive_u machines.
 
 Arguments:
   image.xz    Compressed disk image (koinos-trixie-riscv64-*.img.xz)
@@ -179,7 +179,7 @@ test_machine() {
 }
 
 # Main
-log_info "=== Agile611 Koinos RISC-V QEMU Smoke Test ==="
+log_info "=== Tatsukai Corporation Koinos RISC-V QEMU Smoke Test ==="
 log_info "Version: $VERSION"
 log_info "Image: $IMAGE"
 log_info "Kernel: $KERNEL"

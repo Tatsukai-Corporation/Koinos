@@ -1,10 +1,10 @@
 #!/bin/bash
-# Agile611 Koinos RISC-V RVA23 Opt-In Enabler
+# Tatsukai Corporation Koinos RISC-V RVA23 Opt-In Enabler
 # Activates RVA23-optimized packages and compiler flags
 
 set -euo pipefail
 
-echo "=== Agile611 Koinos RISC-V RVA23 Opt-In Enabler ==="
+echo "=== Tatsukai Corporation Koinos RISC-V RVA23 Opt-In Enabler ==="
 echo ""
 
 # Check if running on RVA23-capable hardware

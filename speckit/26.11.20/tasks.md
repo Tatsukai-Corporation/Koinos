@@ -1,4 +1,4 @@
-# Agile611 Koinos RISC-V Task Breakdown
+# Tatsukai Corporation Koinos RISC-V Task Breakdown
 
 **Version:** 26.11.20 (CalVer Daily Build)  
 **Date:** 2026-11-20  
@@ -199,4 +199,4 @@ T-001 → T-002 → T-004 → T-005 → T-008 → T-009 → T-035 → T-038 → 
 ---
 
 *Generated: 2026-11-20T12:46:00+01:00*  
-*Agile611 Koinos RISC-V Tasks 26.11.20 — Ordered, Dependency-Aware Task Breakdown*
+*Tatsukai Corporation Koinos RISC-V Tasks 26.11.20 — Ordered, Dependency-Aware Task Breakdown*

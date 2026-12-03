@@ -1,17 +1,17 @@
 #!/bin/bash
-# Agile611 Koinos RISC-V DTB Schema Validation Wrapper
+# Tatsukai Corporation Koinos RISC-V DTB Schema Validation Wrapper
 # Runs make dtbs_check and validates results
 # Set RUN_DTBS_CHECK=1 to enable (default: disabled due to dtschema incompatibility with Linux 6.6)
 
 set -euo pipefail
 
 # Configuration
-KERNEL_SRC="${KERNEL_SRC:-/Users/guillem/code/Agile611 Koinos RISC-V/kernel/src}"
+KERNEL_SRC="${KERNEL_SRC:-/Users/guillem/code/Tatsukai Corporation Koinos RISC-V/kernel/src}"
 ARCH="${ARCH:-riscv}"
 CROSS_COMPILE="${CROSS_COMPILE:-riscv64-linux-gnu-}"
-OUTPUT_DIR="${OUTPUT_DIR:-/Users/guillem/code/Agile611 Koinos RISC-V/build/kernel}"
+OUTPUT_DIR="${OUTPUT_DIR:-/Users/guillem/code/Tatsukai Corporation Koinos RISC-V/build/kernel}"
 
-echo "=== Agile611 Koinos RISC-V DTB Schema Validation ==="
+echo "=== Tatsukai Corporation Koinos RISC-V DTB Schema Validation ==="
 echo "Kernel source: $KERNEL_SRC"
 echo "Arch: $ARCH"
 echo "Cross-compile: $CROSS_COMPILE"

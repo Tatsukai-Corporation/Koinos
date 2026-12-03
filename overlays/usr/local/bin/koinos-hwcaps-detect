@@ -1,5 +1,5 @@
 #!/bin/bash
-# Agile611 Koinos RISC-V HWCapS Detection Helper
+# Tatsukai Corporation Koinos RISC-V HWCapS Detection Helper
 # Detects RISC-V hardware capabilities via hwprobe syscall
 
 set -euo pipefail
@@ -79,7 +79,7 @@ detect_hwcaps() {
 
 # Main
 main() {
-    echo "Agile611 Koinos RISC-V HWCapS Detection"
+    echo "Tatsukai Corporation Koinos RISC-V HWCapS Detection"
     echo "======================"
     
     # Check if hwprobe syscall is available

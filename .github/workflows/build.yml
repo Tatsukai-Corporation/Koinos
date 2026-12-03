@@ -1,9 +1,9 @@
-# Agile611 Koinos RISC-V CI Pipeline
+# Tatsukai Corporation Koinos RISC-V CI Pipeline
 # Builds kernel, rootfs, image; runs QEMU smoke tests
 # dtbs_check is optional (disabled by default due to dtschema incompatibility with Linux 6.6)
 # Creates GitHub Releases for monthly builds with downloadable images
 
-name: Agile611 Koinos RISC-V Build
+name: Tatsukai Corporation Koinos RISC-V Build
 
 on:
   push:
@@ -392,14 +392,14 @@ jobs:
       - name: Create daily CalVer tag
         run: |
           VERSION=$(date -u +"%y.%m.%d")
-          git tag -a "${VERSION}" -m "Agile611 Koinos RISC-V ${VERSION}"
+          git tag -a "${VERSION}" -m "Tatsukai Corporation Koinos RISC-V ${VERSION}"
           git push origin "${VERSION}"
 
       - name: Create monthly release tag (1st of month)
         run: |
           if [ "$(date -u +%d)" = "01" ]; then
             REL_VERSION=$(date -u +"%y.%m")
-            git tag -a "${REL_VERSION}" -m "Agile611 Koinos RISC-V ${REL_VERSION} Release"
+            git tag -a "${REL_VERSION}" -m "Tatsukai Corporation Koinos RISC-V ${REL_VERSION} Release"
             git push origin "${REL_VERSION}"
           fi
         if: always()
@@ -490,9 +490,9 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ github.ref_name }}
-          name: Agile611 Koinos RISC-V ${{ github.ref_name }} Release
+          name: Tatsukai Corporation Koinos RISC-V ${{ github.ref_name }} Release
           body: |
-            Agile611 Koinos RISC-V ${{ github.ref_name }} Monthly Release
+            Tatsukai Corporation Koinos RISC-V ${{ github.ref_name }} Monthly Release
             
             ## Artifacts
             - \`koinos-trixie-riscv64-${{ github.ref_name }}.img.xz\` — GPT disk image (SD/NVMe/eMMC)
@@ -554,9 +554,9 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ needs.kernel.outputs.kernel_version }}
-          name: Agile611 Koinos RISC-V ${{ needs.kernel.outputs.kernel_version }} Release
+          name: Tatsukai Corporation Koinos RISC-V ${{ needs.kernel.outputs.kernel_version }} Release
           body: |
-            Agile611 Koinos RISC-V ${{ needs.kernel.outputs.kernel_version }} On-Demand Release
+            Tatsukai Corporation Koinos RISC-V ${{ needs.kernel.outputs.kernel_version }} On-Demand Release
             
             ## Artifacts
             - \`koinos-trixie-riscv64-${{ needs.kernel.outputs.kernel_version }}.img.xz\` — GPT disk image (SD/NVMe/eMMC)

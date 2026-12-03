@@ -1,5 +1,5 @@
 #!/bin/bash
-# Agile611 Koinos RISC-V Tier 2 Post-Image Script
+# Tatsukai Corporation Koinos RISC-V Tier 2 Post-Image Script
 # Creates final images for Tier 2 boards
 
 set -euo pipefail
@@ -7,7 +7,7 @@ set -euo pipefail
 BINARIES_DIR="${1}"
 BUILD_DIR="${2}"
 
-echo "=== Agile611 Koinos RISC-V Tier 2 Post-Image ==="
+echo "=== Tatsukai Corporation Koinos RISC-V Tier 2 Post-Image ==="
 
 VERSION="${VERSION:-$(date -u +%y.%m.%d)}"
 
@@ -28,7 +28,7 @@ if [[ -f "${BINARIES_DIR}/rootfs.ext2" ]]; then
 set timeout=5
 set default=0
 
-menuentry "Agile611 Koinos RISC-V Tier 2" {
+menuentry "Tatsukai Corporation Koinos RISC-V Tier 2" {
     linux /boot/Image console=ttyS0,115200 earlycon root=/dev/sr0 rw rootwait
     devicetree /dtb/$(uname -m).dtb
 }

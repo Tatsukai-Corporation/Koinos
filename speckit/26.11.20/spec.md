@@ -1,4 +1,4 @@
-# Agile611 Koinos RISC-V Specification
+# Tatsukai Corporation Koinos RISC-V Specification
 
 **Version:** 2026.11.20
 **Date:** 2026-11-20  
@@ -135,7 +135,7 @@ The RISC-V hardware ecosystem is rapidly expanding but severely fragmented acros
 
 ### 3.6 Versioning — CalVer (Calendar Versioning)
 
-All Agile611 Koinos RISC-V releases and artifacts **must** use **CalVer** (Calendar Versioning) per Constitution §2.1:
+All Tatsukai Corporation Koinos RISC-V releases and artifacts **must** use **CalVer** (Calendar Versioning) per Constitution §2.1:
 
 | Req ID | Requirement | Priority |
 |--------|-------------|----------|
@@ -217,7 +217,7 @@ All Agile611 Koinos RISC-V releases and artifacts **must** use **CalVer** (Calen
 | **AC-13** | Tier 2 minimal image builds <50 MB; boots on Milk-V Duo 64M (or QEMU equivalent) |
 | **AC-14** | `glibc-hwcaps` directories present for `RVA23U64`; `IFUNC` resolver test passes |
 | **AC-15** | All 11 vendor `dts/` directories accounted for in build |
-| **AC-16** | License compliance: SPDX headers on Agile611 Koinos RISC-V files; SBOM generated |
+| **AC-16** | License compliance: SPDX headers on Tatsukai Corporation Koinos RISC-V files; SBOM generated |
 
 ### 5.2 Per-Board Maturity Tracking
 
@@ -254,7 +254,7 @@ All Agile611 Koinos RISC-V releases and artifacts **must** use **CalVer** (Calen
 | **Hardware Tiers** | Tier 1 (54 boards), Tier 2 (18 boards, minimal variant), Dynamic DT targets |
 | **Build System** | `mmdebstrap` + `genimage` + cross-compilation toolchain |
 | **Validation** | `dtbs_check`, QEMU smoke tests, hwcaps verification, board matrix |
-| **Licensing** | MIT for Agile611 Koinos RISC-V code; upstream licenses preserved |
+| **Licensing** | MIT for Tatsukai Corporation Koinos RISC-V code; upstream licenses preserved |
 
 ### 6.2 Out of Scope
 
@@ -368,8 +368,8 @@ All Agile611 Koinos RISC-V releases and artifacts **must** use **CalVer** (Calen
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.0 | 2026-11-20 | Agile611 Koinos RISC-V Team | Initial specification derived from Constitution v1.1 |
+| 1.0 | 2026-11-20 | Tatsukai Corporation Koinos RISC-V Team | Initial specification derived from Constitution v1.1 |
 
 ---
 
-*This specification is governed by the [Agile611 Koinos RISC-V Constitution](constitution.md) v1.1. All implementation must comply with its principles and validation checklists.*
+*This specification is governed by the [Tatsukai Corporation Koinos RISC-V Constitution](constitution.md) v1.1. All implementation must comply with its principles and validation checklists.*

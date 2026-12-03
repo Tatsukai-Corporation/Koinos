@@ -1,5 +1,5 @@
 #!/bin/bash
-# Agile611 Koinos RISC-V Master Build Script
+# Tatsukai Corporation Koinos RISC-V Master Build Script
 # Orchestrates: mmdebstrap -> overlays -> packages -> kernel -> genimage -> xz
 # Produces both .img.xz (GPT disk image) and .iso.xz (ISO for USB)
 
@@ -27,7 +27,7 @@ MMDEBSTRAP_MODE="${MMDEBSTRAP_MODE:-auto}"
 MMDEBSTRAP_VARIANT="${MMDEBSTRAP_VARIANT:-important}"
 DEBIAN_MIRROR="${DEBIAN_MIRROR:-http://deb.debian.org/debian}"
 
-echo "=== Agile611 Koinos RISC-V Image Build ==="
+echo "=== Tatsukai Corporation Koinos RISC-V Image Build ==="
 echo "Version: $VERSION"
 echo "Build dir: $BUILD_DIR"
 echo "Profile: $MMDEBSTRAP_PROFILE"

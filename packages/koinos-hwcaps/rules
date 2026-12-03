@@ -17,12 +17,12 @@ override_dh_auto_build:
 	# Create hwcaps verification script
 	cat > debian/koinos-hwcaps/usr/local/bin/koinos-hwcaps-verify << 'VERIFYEOF'
 #!/bin/bash
-# Agile611 Koinos RISC-V HWCapS Verification Script
+# Tatsukai Corporation Koinos RISC-V HWCapS Verification Script
 # Verifies that glibc-hwcaps and IFUNC are working for RVA23U64
 
 set -euo pipefail
 
-echo "=== Agile611 Koinos RISC-V HWCapS Verification ==="
+echo "=== Tatsukai Corporation Koinos RISC-V HWCapS Verification ==="
 echo ""
 
 # Check hwcaps directory

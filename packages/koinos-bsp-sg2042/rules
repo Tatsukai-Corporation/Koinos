@@ -14,7 +14,7 @@ override_dh_auto_configure:
 
 	# Create module loading rules
 	cat > debian/tmp/etc/modules-load.d/koinos-sg2042.conf << 'MODEOF'
-# Agile611 Koinos RISC-V SG2042 modules
+# Tatsukai Corporation Koinos RISC-V SG2042 modules
 sg2042_ddr
 sg2042_pcie
 sg2042_eth
@@ -24,14 +24,14 @@ MODEOF
 
 	# Create modprobe rules
 	cat > debian/tmp/etc/modprobe.d/koinos-sg2042.conf << 'MODEOF'
-# Agile611 Koinos RISC-V SG2042 module options
+# Tatsukai Corporation Koinos RISC-V SG2042 module options
 options sg2042_pcie max_payload_size=4096
 options sg2042_eth rx_checksum=1 tx_checksum=1
 MODEOF
 
 	# Create udev rules
 	cat > debian/tmp/etc/udev/rules.d/99-koinos-sg2042.rules << 'UDEOF'
-# Agile611 Koinos RISC-V SG2042 udev rules
+# Tatsukai Corporation Koinos RISC-V SG2042 udev rules
 SUBSYSTEM=="thermal", KERNEL=="thermal_zone*", ATTR{type}=="cpu-thermal", TAG+="systemd"
 SUBSYSTEM=="pci", KERNEL=="0000:*", TAG+="systemd"
 SUBSYSTEM=="net", KERNEL=="eth*", TAG+="systemd"

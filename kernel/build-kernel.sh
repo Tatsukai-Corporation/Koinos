@@ -1,5 +1,5 @@
 #!/bin/bash
-# Agile611 Koinos RISC-V Kernel Build Script
+# Tatsukai Corporation Koinos RISC-V Kernel Build Script
 # Cross-compiles Linux kernel + DTBs for riscv64
 # Runs dtbs_check validation
 
@@ -20,7 +20,7 @@ JOBS="${JOBS:-$(nproc)}"
 VERSION="${VERSION:-$(date -u +"%y.%m.%d")}"
 LOCALVERSION="-koinv-${VERSION}"
 
-echo "=== Agile611 Koinos RISC-V Kernel Build ==="
+echo "=== Tatsukai Corporation Koinos RISC-V Kernel Build ==="
 echo "Source: ${KERNEL_SRC}"
 echo "Config: ${KERNEL_CONFIG}"
 echo "Output: ${OUTPUT_DIR}"

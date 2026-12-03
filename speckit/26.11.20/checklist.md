@@ -1,4 +1,4 @@
-# Agile611 Koinos RISC-V Requirement Verification Checklist
+# Tatsukai Corporation Koinos RISC-V Requirement Verification Checklist
 
 **Version:** 26.11.20 (CalVer Daily Build)  
 **Date:** 2026-11-20  
@@ -210,4 +210,4 @@ This checklist provides a traceable verification matrix linking every requiremen
 ---
 
 *Generated: 2026-11-20T12:46:00+01:00*  
-*Agile611 Koinos RISC-V Checklist 26.11.20 — Requirement Verification Matrix*
+*Tatsukai Corporation Koinos RISC-V Checklist 26.11.20 — Requirement Verification Matrix*

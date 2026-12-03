@@ -7,4 +7,4 @@ koinos-bsp-jh7110 (1.0-1~koinos1) trixie; urgency=medium
   * PCB revision SD card overlays (v1.2B/v1.3A)
   * GPU support for Imagination BXE-4-32
 
- -- Agile611 Koinos RISC-V Project <koinos@agile611.com>  Wed, 20 Nov 2026 13:00:00 +0100
+ -- Tatsukai Corporation Koinos RISC-V Project <koinos@agile611.com>  Wed, 20 Nov 2026 13:00:00 +0100

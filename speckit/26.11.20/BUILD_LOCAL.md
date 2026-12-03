@@ -1,6 +1,6 @@
-# Building Agile611 Koinos RISC-V Locally on macOS
+# Building Tatsukai Corporation Koinos RISC-V Locally on macOS
 
-This guide covers building Agile611 Koinos RISC-V disk images locally on macOS (Apple Silicon or Intel).
+This guide covers building Tatsukai Corporation Koinos RISC-V disk images locally on macOS (Apple Silicon or Intel).
 
 ## Prerequisites
 
@@ -90,12 +90,12 @@ limactl start template://debian
 
 ### 2. Copy Project to Lima
 ```bash
-limactl copy /Users/guillem/code/Agile611 Koinos RISC-V lima:/home/guillem/Agile611 Koinos RISC-V
+limactl copy /Users/guillem/code/Tatsukai Corporation Koinos RISC-V lima:/home/guillem/Tatsukai Corporation Koinos RISC-V
 ```
 
 ### 3. Install Build Dependencies Inside Lima
 ```bash
-lima shell --workdir=/home/guillem/Agile611 Koinos RISC-V bash -c "
+lima shell --workdir=/home/guillem/Tatsukai Corporation Koinos RISC-V bash -c "
   sudo apt-get update && sudo apt-get install -y \
     mmdebstrap genimage qemu-user-static binfmt-support \
     device-tree-compiler gcc-riscv64-linux-gnu xz-utils cpio kmod \
@@ -109,7 +109,7 @@ lima shell --workdir=/home/guillem/Agile611 Koinos RISC-V bash -c "
 
 ### 4. Build Kernel Inside Lima
 ```bash
-lima shell --workdir=/home/guillem/Agile611 Koinos RISC-V/kernel bash -c "
+lima shell --workdir=/home/guillem/Tatsukai Corporation Koinos RISC-V/kernel bash -c "
   export PATH=\$PATH:~/.local/bin
   VERSION=$(date -u +%y.%m.%d) ./build-kernel.sh
 "
@@ -117,7 +117,7 @@ lima shell --workdir=/home/guillem/Agile611 Koinos RISC-V/kernel bash -c "
 
 ### 5. Full Image Build Inside Lima
 ```bash
-lima shell --workdir=/home/guillem/Agile611 Koinos RISC-V/images bash -c "
+lima shell --workdir=/home/guillem/Tatsukai Corporation Koinos RISC-V/images bash -c "
   export PATH=\$PATH:~/.local/bin
   sudo -E PATH=\$PATH MMDEBSTRAP_MODE=root VERSION=$(date -u +%y.%m.%d) ./build-image.sh
 "
@@ -125,8 +125,8 @@ lima shell --workdir=/home/guillem/Agile611 Koinos RISC-V/images bash -c "
 
 ### 6. Copy Results Back to macOS
 ```bash
-limactl copy lima:/home/guillem/Agile611 Koinos RISC-V/build/output/koinos-trixie-riscv64-*.img.xz ~/Downloads/
-limactl copy lima:/home/guillem/Agile611 Koinos RISC-V/build/output/koinos-trixie-riscv64-*.iso.xz ~/Downloads/
+limactl copy lima:/home/guillem/Tatsukai Corporation Koinos RISC-V/build/output/koinos-trixie-riscv64-*.img.xz ~/Downloads/
+limactl copy lima:/home/guillem/Tatsukai Corporation Koinos RISC-V/build/output/koinos-trixie-riscv64-*.iso.xz ~/Downloads/
 ```
 
 ## Environment Variables
@@ -200,7 +200,7 @@ limactl shell debian df -h
 limactl shell debian sudo apt-get clean
 
 # Remove old build directories
-limactl shell debian sudo rm -rf /home/guillem/Agile611 Koinos RISC-V/build
+limactl shell debian sudo rm -rf /home/guillem/Tatsukai Corporation Koinos RISC-V/build
 ```
 
 ### Lima VM network/port conflicts

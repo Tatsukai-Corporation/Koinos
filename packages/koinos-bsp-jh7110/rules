@@ -14,7 +14,7 @@ override_dh_auto_configure:
 
 	# Create module loading rules
 	cat > debian/tmp/etc/modules-load.d/koinos-jh7110.conf << 'MODEOF'
-# Agile611 Koinos RISC-V JH7110 modules
+# Tatsukai Corporation Koinos RISC-V JH7110 modules
 jh7110_pcie
 jh7110_gmac
 jh7110_thermal
@@ -24,14 +24,14 @@ MODEOF
 
 	# Create modprobe rules
 	cat > debian/tmp/etc/modprobe.d/koinos-jh7110.conf << 'MODEOF'
-# Agile611 Koinos RISC-V JH7110 module options
+# Tatsukai Corporation Koinos RISC-V JH7110 module options
 options jh7110_thermal polling_interval=1000
 options jh7110_pcie max_payload_size=256
 MODEOF
 
 	# Create udev rules
 	cat > debian/tmp/etc/udev/rules.d/99-koinos-jh7110.rules << 'UDEOF'
-# Agile611 Koinos RISC-V JH7110 udev rules
+# Tatsukai Corporation Koinos RISC-V JH7110 udev rules
 SUBSYSTEM=="thermal", KERNEL=="thermal_zone*", ATTR{type}=="cpu-thermal", TAG+="systemd"
 SUBSYSTEM=="pci", KERNEL=="0000:*", TAG+="systemd"
 UDEOF

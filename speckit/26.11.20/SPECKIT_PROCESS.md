@@ -1,6 +1,6 @@
-# Spec Kit Process for KoinV
+# Spec Kit Process for Koinos
 
-This document outlines the Spec Kit workflow for the KoinV RISC-V Linux distribution project.
+This document outlines the Spec Kit workflow for the Koinos RISC-V Linux distribution project.
 
 ---
 
@@ -137,11 +137,11 @@ Spec Kit provides a structured, agent-driven approach to specification-driven de
 
 ---
 
-## KoinV-Specific Adaptations
+## Koinos-Specific Adaptations
 
-Given the RISC-V distribution nature of KoinV, the following adaptations apply:
+Given the RISC-V distribution nature of Koinos, the following adaptations apply:
 
-| Standard Spec Kit | KoinV Adaptation |
+| Standard Spec Kit | Koinos Adaptation |
 |-------------------|------------------|
 | Unit tests | Kernel config validation (`make dtbs_check`), QEMU boot smoke tests |
 | Integration tests | Multi-board DTB validation, UEFI/extlinux boot verification |
@@ -153,11 +153,11 @@ Given the RISC-V distribution nature of KoinV, the following adaptations apply:
 
 ## References
 
-- [KoinV Constitution](./constitution.md) — Core principles
+- [Koinos Constitution](./constitution.md) — Core principles
 - [Spec Kit Documentation](https://github.com/github/spec-kit) — Upstream methodology
-- [RISC-V Distribution Architecture Guide](./KoinV_Initial_Requeriments.pdf) — Source requirements
+- [RISC-V Distribution Architecture Guide](./Koinos_Initial_Requeriments.pdf) — Source requirements
 
 ---
 
 *Generated: 2026-11-20*
-*Part of KoinV RISC-V Distribution Project*
+*Part of Koinos RISC-V Distribution Project*

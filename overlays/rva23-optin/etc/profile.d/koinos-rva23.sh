@@ -1,5 +1,5 @@
 #!/bin/bash
-# Agile611 Koinos RISC-V RVA23 Opt-In Environment
+# Tatsukai Corporation Koinos RISC-V RVA23 Opt-In Environment
 # Source this file to enable RVA23-optimized environment variables
 
 # Force RVA23U64 for glibc-hwcaps (requires hwprobe support)
@@ -12,5 +12,5 @@
 # Enable RVV 1.0 auto-vectorization hints
 # export RVV_ENABLE=1
 
-echo "Agile611 Koinos RISC-V RVA23 Opt-In environment loaded"
+echo "Tatsukai Corporation Koinos RISC-V RVA23 Opt-In environment loaded"
 echo "Run 'koinos-rva23-enable' to activate RVA23 optimizations"

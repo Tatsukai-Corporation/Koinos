@@ -1,4 +1,4 @@
-# Agile611 Koinos RISC-V Technical Plan
+# Tatsukai Corporation Koinos RISC-V Technical Plan
 
 **Version:** 26.11.20 (CalVer Daily Build)  
 **Date:** 2026-11-20  
@@ -375,4 +375,4 @@ extlinux (u-boot-menu) ──▶ Linux + DTB
 ---
 
 *Generated: 2026-11-20T12:41:00+01:00*  
-*Agile611 Koinos RISC-V Technical Plan 26.11.20 — Derived from Constitution, Spec, and Clarifications*
+*Tatsukai Corporation Koinos RISC-V Technical Plan 26.11.20 — Derived from Constitution, Spec, and Clarifications*

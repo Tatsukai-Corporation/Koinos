@@ -1,12 +1,12 @@
-# Agile611 Koinos RISC-V Linux
+# Tatsukai Corporation Koinos RISC-V Linux
 
-**Agile611 Koinos RISC-V** (*koinós*) is a modern `riscv64` Linux distribution built on **Debian 13 ("Trixie")**, designed around a shared foundation for maximum RISC-V board and Device Tree compatibility.
+**Tatsukai Corporation Koinos RISC-V** (*koinós*) is a modern `riscv64` Linux distribution built on **Debian 13 ("Trixie")**, designed around a shared foundation for maximum RISC-V board and Device Tree compatibility.
 
 ---
 
-## Why Agile611 Koinos RISC-V?
+## Why Tatsukai Corporation Koinos RISC-V?
 
-The RISC-V ecosystem spans many SoCs, firmware generations, and ISA profiles. Agile611 Koinos RISC-V aims to give you a **Debian-compatible** system that:
+The RISC-V ecosystem spans many SoCs, firmware generations, and ISA profiles. Tatsukai Corporation Koinos RISC-V aims to give you a **Debian-compatible** system that:
 
 - **Preserves broad hardware compatibility:** Uses `RV64GC` as its baseline user space so existing pre-RVA23 `riscv64` boards continue to boot cleanly alongside newer hardware.
 - **Accelerates modern silicon at runtime:** Uses `glibc-hwcaps` (via kernel `hwprobe`) and `IFUNC` dispatch for optimized routines on capable CPUs (such as RVV / RVA23) without forcing an incompatible global ISA floor.
@@ -19,7 +19,7 @@ The RISC-V ecosystem spans many SoCs, firmware generations, and ISA profiles. Ag
 
 ### ISA Baseline: RV64GC (RVA20)
 
-Agile611 Koinos RISC-V compiles its base user space for **RV64GC** (the `RVA20` profile), matching Debian 13 "Trixie" and ensuring binaries run on pre-2026 boards such as:
+Tatsukai Corporation Koinos RISC-V compiles its base user space for **RV64GC** (the `RVA20` profile), matching Debian 13 "Trixie" and ensuring binaries run on pre-2026 boards such as:
 
 - VisionFive 2 (JH7110)
 - Milk-V Mars (JH7110)
@@ -32,7 +32,7 @@ This avoids the fragmentation caused by distributions that mandate RVA23 (e.g., 
 
 ### Runtime Acceleration: glibc-hwcaps + hwprobe + IFUNC
 
-On RVA23-capable hardware (SpacemiT K3, future RVA23 servers), Agile611 Koinos RISC-V leverages:
+On RVA23-capable hardware (SpacemiT K3, future RVA23 servers), Tatsukai Corporation Koinos RISC-V leverages:
 
 | Mechanism | Purpose |
 |-----------|---------|
@@ -73,7 +73,7 @@ M-Mode BootROM → SPL (FSBL) → FIT (OpenSBI PLATFORM=generic + U-Boot S-Mode)
 | **Tier 1: SBCs & Dev Boards (512 MB+ RAM)** | StarFive JH7110 (VisionFive 2, Milk-V Mars, Star64, PineTab-V), SpacemiT K1/M1/K3 (Banana Pi BPI-F3, Lichee Pi 3A, OrangePi RV2, DC-ROMA), T-Head TH1520 (Lichee Pi 4A, BeagleV-Ahead, Milk-V Meles), SiFive FU740 (HiFive Unmatched), Sophgo SG2042 (Milk-V Pioneer) | Primary target — full `riscv64` Debian 13 user space + unified/BSP kernel |
 | **Tier 2: Workstations & Servers** | Sophgo SG2044, BRS-aligned RVA23 platforms, SpacemiT K3 CoM260 TQ, DeepComputing Mainboard III, C2201 dual-socket V100 | UEFI + FDT/ACPI support |
 | **Tier 3: Low-RAM MMU Boards (64–256 MB)** | Allwinner D1/D1s (MangoPi MQ Pro, Lichee RV Dock), Sophgo CV1800B/SG200x (Milk-V Duo 64M/256M, LicheeRV Nano) | Separate minimal/non-systemd variant (musl + BusyBox/Buildroot, 5–50 MB) sharing kernel & DTBs |
-| **Tier 4: 32-bit / No-MMU MCUs** | WCH QingKe, Espressif ESP32, GigaDevice GD32VF103, Bouffalo Lab, others | **Out of scope** — Agile611 Koinos RISC-V targets `riscv64` Linux only |
+| **Tier 4: 32-bit / No-MMU MCUs** | WCH QingKe, Espressif ESP32, GigaDevice GD32VF103, Bouffalo Lab, others | **Out of scope** — Tatsukai Corporation Koinos RISC-V targets `riscv64` Linux only |
 
 > **Note**: The 11 silicon families in mainline Linux (`allwinner/`, `andes/`, `canaan/`, `eswin/`, `microchip/`, `renesas/`, `sifive/`, `sophgo/`, `spacemit/`, `starfive/`, `thead/`) are all tracked. Vendor BSP forks (`revyos/th1520-linux-kernel`, `linux4microchip`, `spacemit-com`, `starfive-tech`, `riscv/meta-riscv`) provide early support for boards not yet upstreamed.
 
@@ -200,7 +200,7 @@ koinos/
 │   │   ├── clarifications.md # Resolved ambiguities
 │   │   ├── SPECKIT_PROCESS.md # Workflow documentation
 │   │   └── VERSION_MANIFEST.md # Traceability manifest
-│   ├── KoinV_Initial_Requeriments.pdf
+│   ├── Koinos_Initial_Requeriments.pdf
 │   ├── pdf_content.txt
 │   └── pdf_requirements.txt
 ├── constitution.md     # Core engineering principles (symlink to speckit/current/constitution.md)
@@ -456,22 +456,22 @@ See [`docs/contributing/`](docs/contributing/) for detailed guides.
 
 | Component | License |
 |-----------|---------|
-| **Agile611 Koinos RISC-V scripts, configs, build recipes, documentation** | [MIT](LICENSE.md) |
+| **Tatsukai Corporation Koinos RISC-V scripts, configs, build recipes, documentation** | [MIT](LICENSE.md) |
 | **Upstream Debian packages** | Respective DFSG-free licenses (GPL, LGPL, MIT, BSD, etc.) |
 | **Linux kernel, U-Boot, Buildroot, dtc, QEMU** | GPL-2.0-only / GPL-2.0+ |
 | **OpenSBI, EDK2** | BSD-2-Clause |
 | **glibc** | LGPL-2.1+ |
 | **Vendor firmware blobs** | Proprietary (redistribution per vendor terms) |
 
-> **Important**: The MIT license applies **only to Agile611 Koinos RISC-V-specific code**. When distributing Agile611 Koinos RISC-V images, you must comply with all applicable upstream licenses (particularly GPL-2.0 for kernel/U-Boot/Buildroot, which requires source distribution).
+> **Important**: The MIT license applies **only to Tatsukai Corporation Koinos RISC-V-specific code**. When distributing Tatsukai Corporation Koinos RISC-V images, you must comply with all applicable upstream licenses (particularly GPL-2.0 for kernel/U-Boot/Buildroot, which requires source distribution).
 
 ---
 
 ## Links & Resources
 
-- **Repository**: https://github.com/agile611/Agile611 Koinos RISC-V
-- **Issues**: https://github.com/agile611/Agile611 Koinos RISC-V/issues
-- **Discussions**: https://github.com/agile611/Agile611 Koinos RISC-V/discussions
+- **Repository**: https://github.com/agile611/Tatsukai Corporation Koinos RISC-V
+- **Issues**: https://github.com/agile611/Tatsukai Corporation Koinos RISC-V/issues
+- **Discussions**: https://github.com/agile611/Tatsukai Corporation Koinos RISC-V/discussions
 - **Jenkins CI**: https://jenkins.tatsukai.com/job/Koinos-Release/
 - **Debian RISC-V Port**: https://wiki.debian.org/RISC-V
 - **RISC-V ISA Specifications**: https://riscv.org/specifications/
@@ -481,5 +481,5 @@ See [`docs/contributing/`](docs/contributing/) for detailed guides.
 
 ---
 
-*Agile611 Koinos RISC-V — Building a universal RISC-V Linux distribution on Debian Trixie*  
-*License: MIT — Copyright (c) 2026 Agile611 Koinos RISC-V Project Contributors*
+*Tatsukai Corporation Koinos RISC-V — Building a universal RISC-V Linux distribution on Debian Trixie*  
+*License: MIT — Copyright (c) 2026 Tatsukai Corporation Koinos RISC-V Project Contributors*

@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-11-20  
-**Deciders:** Agile611 Koinos RISC-V Architecture Team  
+**Deciders:** Tatsukai Corporation Koinos RISC-V Architecture Team  
 
 ## Context
 
@@ -34,12 +34,12 @@ Need versioning scheme aligned with Debian's time-based releases and hardware en
 ```bash
 # Daily tag (CI on main)
 VERSION=$(date -u +"%y.%m.%d")
-git tag -a "${VERSION}" -m "Agile611 Koinos RISC-V ${VERSION}"
+git tag -a "${VERSION}" -m "Tatsukai Corporation Koinos RISC-V ${VERSION}"
 
 # Monthly release (1st of month)
 if [ $(date -u +%d) = "01" ]; then
   REL_VERSION=$(date -u +"%y.%m")
-  git tag -a "${REL_VERSION}" -m "Agile611 Koinos RISC-V ${REL_VERSION} Release"
+  git tag -a "${REL_VERSION}" -m "Tatsukai Corporation Koinos RISC-V ${REL_VERSION} Release"
 fi
 ```
 

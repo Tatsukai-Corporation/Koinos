@@ -14,7 +14,7 @@ override_dh_auto_configure:
 
 	# Create module loading rules
 	cat > debian/tmp/etc/modules-load.d/koinos-spacemit-k3.conf << 'MODEOF'
-# Agile611 Koinos RISC-V SpacemiT K3 modules
+# Tatsukai Corporation Koinos RISC-V SpacemiT K3 modules
 k3_pcie
 k3_ufs
 k3_npu
@@ -25,14 +25,14 @@ MODEOF
 
 	# Create modprobe rules
 	cat > debian/tmp/etc/modprobe.d/koinos-spacemit-k3.conf << 'MODEOF'
-# Agile611 Koinos RISC-V SpacemiT K3 module options
+# Tatsukai Corporation Koinos RISC-V SpacemiT K3 module options
 options k3_pcie max_payload_size=4096
 options k3_npu enable_rvv=1
 MODEOF
 
 	# Create udev rules
 	cat > debian/tmp/etc/udev/rules.d/99-koinos-spacemit-k3.rules << 'UDEOF'
-# Agile611 Koinos RISC-V SpacemiT K3 udev rules
+# Tatsukai Corporation Koinos RISC-V SpacemiT K3 udev rules
 SUBSYSTEM=="thermal", KERNEL=="thermal_zone*", ATTR{type}=="cpu-thermal", TAG+="systemd"
 SUBSYSTEM=="pci", KERNEL=="0000:*", TAG+="systemd"
 SUBSYSTEM=="npu", KERNEL=="npu*", TAG+="systemd"
