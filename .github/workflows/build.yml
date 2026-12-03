@@ -96,6 +96,7 @@ jobs:
             qemu-user-binfmt \
             binfmt-support \
             mmdebstrap \
+            debian-archive-keyring \
             genimage \
             xz-utils \
             cpio \
@@ -149,6 +150,7 @@ jobs:
             --architectures=riscv64 \
             --variant=important \
             --mode=root \
+            --keyring=/usr/share/keyrings/debian-archive-keyring.gpg \
             --include=ca-certificates,gnupg,gpgv,passwd,systemd-sysv \
             trixie build/rootfs "$DEBIAN_MIRROR"
 
