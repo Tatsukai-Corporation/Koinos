@@ -97,6 +97,7 @@ jobs:
             binfmt-support \
             mmdebstrap \
             debian-archive-keyring \
+            genext2fs \
             genimage \
             xz-utils \
             cpio \
